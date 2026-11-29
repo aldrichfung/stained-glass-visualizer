@@ -16,7 +16,7 @@ export interface Preset {
 }
 
 export const PAD_COUNT = 4
-export const PAD_LABELS = ['A', 'B', 'C', 'D'] as const
+export const PAD_LABELS = ['1', '2', '3', '4'] as const
 
 export type PresetSlots = (Preset | null)[]
 

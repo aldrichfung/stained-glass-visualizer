@@ -28,7 +28,7 @@ const SHAPE_ASPECT: Record<WindowShape, number> = {
   triangle: 2 / Math.sqrt(3), // equilateral
   'triangle-down': 2 / Math.sqrt(3),
   star: 1.0,
-  heart: 1.09, // classic parametric heart: 32 wide × ~29.3 tall
+  heart: 1.13, // fitted to the user-supplied reference heart (515×455 silhouette)
 }
 
 export function computeWindowBox(
@@ -178,30 +178,32 @@ export function buildWindowPath(
       return p
     }
     case 'heart': {
-      // classic parametric heart: x = 16·sin³t, y = 13·cos t − 5·cos 2t −
-      // 2·cos 3t − cos 4t (y up → flipped for canvas), normalized so its
-      // bounding box fills the window box; dense sampling keeps the cleft
-      // and lobes smooth under the lead outline
-      const N = 160
-      const xs: number[] = []
-      const ys2: number[] = []
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
-      for (let i = 0; i < N; i++) {
-        const t = (i / N) * Math.PI * 2
-        const px = 16 * Math.sin(t) ** 3
-        const py = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))
-        xs.push(px)
-        ys2.push(py)
-        if (px < minX) minX = px
-        if (px > maxX) maxX = px
-        if (py < minY) minY = py
-        if (py > maxY) maxY = py
+      // reference heart (user-supplied): wide flat-topped lobes, shallow
+      // center cleft, near-straight convex flanks to a soft bottom tip.
+      // Silhouette-fitted cubic beziers in a unit box (y down), right half
+      // mirrored to the left; fills the window box exactly.
+      const pts: [number, number][] = [
+        [0.5, 0.149],
+        [0.75, 0], [1.0, 0.297], [0.5, 1.0], // segment endpoints (right half)
+      ]
+      const cps: [number, number][][] = [
+        [[0.589, 0.018], [0.723, -0.006]], // cleft → right lobe top
+        [[0.842, -0.006], [1.008, 0.062]], // right lobe → widest point
+        [[1.023, 0.538], [0.551, 0.964]], // widest → bottom tip
+      ]
+      const mx = (u: number) => x0 + u * w
+      const my = (v: number) => y0 + v * h
+      p.moveTo(mx(pts[0][0]), my(pts[0][1]))
+      for (let i = 0; i < 3; i++) {
+        const [[c1x, c1y], [c2x, c2y]] = cps[i]
+        const [ex, ey] = pts[i + 1]
+        p.bezierCurveTo(mx(c1x), my(c1y), mx(c2x), my(c2y), mx(ex), my(ey))
       }
-      for (let i = 0; i < N; i++) {
-        const px = x0 + ((xs[i] - minX) / (maxX - minX)) * w
-        const py = y0 + ((ys2[i] - minY) / (maxY - minY)) * h
-        if (i === 0) p.moveTo(px, py)
-        else p.lineTo(px, py)
+      for (let i = 2; i >= 0; i--) {
+        const [[c1x, c1y], [c2x, c2y]] = cps[i]
+        const [ex, ey] = pts[i]
+        // mirrored control points swap order when traversing in reverse
+        p.bezierCurveTo(mx(1 - c2x), my(c2y), mx(1 - c1x), my(c1y), mx(1 - ex), my(ey))
       }
       p.closePath()
       return p

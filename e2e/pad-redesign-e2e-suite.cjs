@@ -1,7 +1,7 @@
 /* E2E suite for the simplification redesign: per-pad image bindings (each pad row owns
  * its upload/remove control; there is no central reference-image strip), always-targeted
  * pads, one-click anchored Set (settings only — images live on the rows), decluttered
- * panel. 29 tests (E1-E33, 1 skipped: E18's toast-position oracles are off; E4/E16/E17
+ * panel. 30 tests (E1-E34, 1 skipped: E18's toast-position oracles are off; E4/E16/E17
  * removed with the arm/popup machinery, E20 removed on request). Toast assertions were
  * stripped from all other tests — save/load confirmation is verified via stored state,
  * pad-row thumbnails, chips, and canvas pixels. Run: see e2e/README.md */
@@ -44,13 +44,16 @@ const INIT = () => {
     return out
   }
   window.__toast = () => { const t = [...document.querySelectorAll('p.animate-toast')]; return t.length ? t[t.length - 1].textContent : null }
+  // pads are labeled 1–4 in the UI; the suite keeps its A–D vocabulary and
+  // translates at the aria-label boundary
+  const PADNUM = (letter) => String('ABCD'.indexOf(letter) + 1)
   // per-pad image bindings: each pad row owns its file input + thumbnail
   window.__padUpload = (letter, color, name) => {
     const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64
     const g = cv.getContext('2d'); g.fillStyle = color; g.fillRect(0, 0, 64, 64)
     return new Promise((res) => cv.toBlob((blob) => {
       const dt = new DataTransfer(); dt.items.add(new File([blob], name, { type: 'image/png' }))
-      const input = document.querySelector(`input[aria-label="Image file for pad ${letter}"]`)
+      const input = document.querySelector(`input[aria-label="Image file for pad ${PADNUM(letter)}"]`)
       if (!input) throw new Error(`no image input for pad ${letter} (panel open?)`)
       input.files = dt.files
       input.dispatchEvent(new Event('change', { bubbles: true }))
@@ -58,7 +61,7 @@ const INIT = () => {
     }, 'image/png'))
   }
   const padRowEl = (letter) =>
-    [...document.querySelectorAll('[role=button][aria-label$=": load"]')].find((r) => r.getAttribute('aria-label') === `Pad ${letter}: load`)
+    [...document.querySelectorAll('[role=button][aria-label$=": load"]')].find((r) => r.getAttribute('aria-label') === `Pad ${PADNUM(letter)}: load`)
   window.__padThumb = (letter) => {
     const img = padRowEl(letter)?.querySelector('img')
     return { hasThumb: !!img, name: img?.title ?? null }
@@ -74,15 +77,17 @@ const INIT = () => {
     const n = d.length / 4
     return [r / n, g / n, bl / n]
   }
-  window.__hasUploadBtn = (letter) => !!document.querySelector(`button[aria-label="Upload image to pad ${letter}"]`)
+  window.__hasUploadBtn = (letter) => !!document.querySelector(`button[aria-label="Upload image to pad ${PADNUM(letter)}"]`)
   window.__removePadImage = (letter) => {
-    const b = [...document.querySelectorAll('button[aria-label]')].find((x) => x.getAttribute('aria-label') === `Remove image from pad ${letter}`)
+    const b = [...document.querySelectorAll('button[aria-label]')].find((x) => x.getAttribute('aria-label') === `Remove image from pad ${PADNUM(letter)}`)
     if (b) { b.click(); return true } return false
   }
   window.__pads = () => JSON.parse(localStorage.getItem('sgv-presets-v1') || 'null')
+  // combo order in the panel: [0] Color treatment · [1] Setting (window
+  // shape) · [2] Image fit · [3] Pattern · [4] Frequency mapping
   window.__combos = () => [...document.querySelectorAll('[role=combobox]')].map((c) => c.textContent.trim())
   window.__setShape = (label) => {
-    const combo = document.querySelectorAll('[role=combobox]')[0]
+    const combo = document.querySelectorAll('[role=combobox]')[1]
     combo.click()
     return new Promise((res) => setTimeout(() => {
       const opt = [...document.querySelectorAll('[role=option]')].find((o) => o.textContent.trim() === label)
@@ -94,16 +99,16 @@ const INIT = () => {
   // targeted pad — a lookup miss means the test targeted the wrong pad
   window.__setPadBtn = (letter) => {
     const all = [...document.querySelectorAll('button[aria-label^="Set pad "]')]
-    const b = all.find((x) => x.getAttribute('aria-label') === `Set pad ${letter}`)
-    if (!b) throw new Error(`Set pad ${letter} not found (targeted: ${all.map((x) => x.getAttribute('aria-label')).join(',') || 'none'})`)
+    const b = all.find((x) => x.getAttribute('aria-label') === `Set pad ${PADNUM(letter)}`)
+    if (!b) throw new Error(`Set pad ${PADNUM(letter)} not found (targeted: ${all.map((x) => x.getAttribute('aria-label')).join(',') || 'none'})`)
     b.click(); return true
   }
   window.__padRow = (letter) => {
-    const r = [...document.querySelectorAll('[role=button][aria-label]')].find((x) => x.getAttribute('aria-label') === `Pad ${letter}: load`)
+    const r = [...document.querySelectorAll('[role=button][aria-label]')].find((x) => x.getAttribute('aria-label') === `Pad ${PADNUM(letter)}: load`)
     if (r) { r.click(); return true } return false
   }
   window.__touchPad = (letter) => {
-    const b = [...document.querySelectorAll('button[aria-label]')].find((x) => (x.getAttribute('aria-label') || '').startsWith(`Pad ${letter}:`) && !x.closest('[role=button]'))
+    const b = [...document.querySelectorAll('button[aria-label]')].find((x) => (x.getAttribute('aria-label') || '').startsWith(`Pad ${PADNUM(letter)}:`) && !x.closest('[role=button]'))
     if (b) { b.click(); return true } return false
   }
   window.__padRowState = () =>
@@ -114,7 +119,7 @@ const INIT = () => {
     }))
   function PADS() { return [...document.querySelectorAll('[role=button][aria-label$=": load"]')] }
   window.__clearPad = (letter) => {
-    const b = [...document.querySelectorAll('button[aria-label]')].find((x) => x.getAttribute('aria-label') === `Clear pad ${letter}`)
+    const b = [...document.querySelectorAll('button[aria-label]')].find((x) => x.getAttribute('aria-label') === `Clear pad ${PADNUM(letter)}`)
     if (b) { b.click(); return true } return false
   }
   window.__hint = (label) => {
@@ -130,9 +135,9 @@ const INIT = () => {
   window.__sheetRect = () => window.__rect(document.querySelector('[data-slot="sheet-content"]') || document.querySelector('[role=dialog]'))
   window.__openSheet = () => { const b = document.querySelector('button[aria-label="Open controls"]'); if (b) { b.click(); return true } return false }
   // pad status chip (red = default look, green = custom look saved) — the
-  // letter span carries its own aria-label so state is checkable without pixels
+  // digit span carries its own aria-label so state is checkable without pixels
   window.__chip = (letter) => {
-    const s = [...document.querySelectorAll('span[aria-label]')].find((x) => (x.getAttribute('aria-label') || '').startsWith(`Pad ${letter}: `))
+    const s = [...document.querySelectorAll('span[aria-label]')].find((x) => (x.getAttribute('aria-label') || '').startsWith(`Pad ${PADNUM(letter)}: `))
     if (!s) return null
     const cs = getComputedStyle(s)
     return { label: s.getAttribute('aria-label'), color: cs.color, borderColor: cs.borderColor }
@@ -202,9 +207,9 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
       const upBtns = await ev(page, () => ['A', 'B', 'C', 'D'].map((L) => window.__hasUploadBtn(L)))
       a.push({ name: 'every pad row offers upload (no thumbs yet)', pass: upBtns.every(Boolean) && (await Promise.all(['A', 'B', 'C', 'D'].map((L) => padThumb(page, L)))).every((t) => !t.hasThumb), detail: JSON.stringify(upBtns) })
       const cb = await ev(page, () => window.__combos())
-      a.push({ name: 'default look shown (arch/jewel)', pass: cb[0] === 'Gothic arch' && cb[3] === 'Jewel tones', detail: cb.join('|') })
+      a.push({ name: 'default look shown (arch/jewel)', pass: cb[1] === 'Gothic arch' && cb[0] === 'Jewel tones', detail: cb.join('|') })
       const labels = await ev(page, () => window.__labels())
-      a.push({ name: 'Pulse Strength renamed', pass: labels.includes('Pulse Strength') && !labels.includes('Pulse strength'), detail: '' })
+      a.push({ name: 'Grid Pulse renamed', pass: labels.includes('Grid Pulse') && !labels.includes('Pulse Strength'), detail: '' })
       a.push({ name: 'no cycle UI', pass: !labels.some((l) => l.includes('Cycle every')), detail: '' })
       a.push({ name: 'no assign button', pass: !(await ev(page, () => [...document.querySelectorAll('button')].some((b) => b.textContent.includes('Assign current look')))), detail: '' })
       a.push({ name: 'no Load/Save buttons on rows', pass: !(await ev(page, () => [...document.querySelectorAll('button')].some((b) => ['Load', 'Save here', 'Save'].includes(b.textContent.trim())))), detail: '' })
@@ -275,14 +280,14 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
       let rows = await ev(page, () => window.__padRowState())
       a.push({ name: 'B targeted after touch press', pass: rows[1].current && rows.filter((r) => r.current).length === 1, detail: JSON.stringify(rows) })
       const cb = await ev(page, () => window.__combos())
-      a.push({ name: 'controls show defaults', pass: cb[0] === 'Gothic arch', detail: cb[0] })
+      a.push({ name: 'controls show defaults', pass: cb[1] === 'Gothic arch', detail: cb[1] })
       await page.keyboard.press('1')
       await sleep(800)
       rows = await ev(page, () => window.__padRowState())
       const cb2 = await ev(page, () => window.__combos())
       const th = await padThumb(page, 'A')
       a.push({ name: 'keyboard 1 loads A', pass: rows[0].current === true, detail: JSON.stringify(rows) })
-      a.push({ name: 'A config restored (rose)', pass: cb2[0] === 'Rose circle', detail: cb2[0] })
+      a.push({ name: 'A config restored (rose)', pass: cb2[1] === 'Rose circle', detail: cb2[1] })
       a.push({ name: 'A row keeps its image thumbnail', pass: th.hasThumb && th.name === 'red.png', detail: JSON.stringify(th) })
       record('E5 pad-press-loads', a)
     } catch (e) { record('E5 pad-press-loads', a, e.message) } finally { await ctx.close() }
@@ -364,13 +369,13 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
       // the panel must snap back to defaults, not keep showing stale edits
       await ev(page, () => window.__touchPad('B')); await sleep(500) // target B first (loads defaults)
       await ev(page, () => window.__setShape('Rose circle')); await sleep(300)
-      a.push({ name: 'shape changed pre-save', pass: (await ev(page, () => window.__combos()))[0] === 'Rose circle', detail: (await ev(page, () => window.__combos()))[0] })
+      a.push({ name: 'shape changed pre-save', pass: (await ev(page, () => window.__combos()))[1] === 'Rose circle', detail: (await ev(page, () => window.__combos()))[1] })
       await ev(page, () => window.__setPadBtn('B')); await sleep(400)
       a.push({ name: 'look saved to B', pass: (await pads(page))[1]?.config?.windowShape === 'rose', detail: JSON.stringify((await pads(page))[1]?.config?.windowShape) })
       await ev(page, () => window.__clearPad('B')); await sleep(400)
       const rows = await ev(page, () => window.__padRowState())
       a.push({ name: 'X clears, pad stays targeted', pass: rows[1].current === true && (await pads(page))[1] === null, detail: JSON.stringify(rows) })
-      const comboAfter = (await ev(page, () => window.__combos()))[0]
+      const comboAfter = (await ev(page, () => window.__combos()))[1]
       a.push({ name: 'targeted clear resets panel to defaults', pass: comboAfter === 'Gothic arch', detail: comboAfter })
       record('E8 set-repeat-and-clear', a)
     } catch (e) { record('E8 set-repeat-and-clear', a, e.message) } finally { await ctx.close() }
@@ -439,7 +444,7 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
     const { ctx, page } = await newPage(browser, 'desktop', legacy)
     try {
       const cb = await ev(page, () => window.__combos())
-      a.push({ name: 'legacy config applied on startup', pass: cb[0] === 'Quatrefoil' && cb[3] === 'Cathedral (ruby · cobalt · gold)', detail: cb.join('|') })
+      a.push({ name: 'legacy config applied on startup', pass: cb[1] === 'Quatrefoil' && cb[0] === 'Cathedral (ruby · cobalt · gold)', detail: cb.join('|') })
       const stored = await pads(page)
       a.push({ name: 'cycleSec scrubbed on next persist', pass: true, detail: '' }) // persist happens on next save; verify schema via save below
       await ev(page, () => window.__setPadBtn('A')); await sleep(500)
@@ -480,12 +485,12 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
       const sig0 = await sig(page)
       await ev(page, () => window.__touchPad('A')); await sleep(600)
       a.push({ name: 're-press does not save the edit', pass: (await pads(page))[0]?.config?.windowShape === storedBefore, detail: `${storedBefore} → ${(await pads(page))[0]?.config?.windowShape}` })
-      a.push({ name: 'unsaved edit survives re-press', pass: (await ev(page, () => window.__combos()))[0] === 'Rose circle', detail: (await ev(page, () => window.__combos()))[0] })
+      a.push({ name: 'unsaved edit survives re-press', pass: (await ev(page, () => window.__combos()))[1] === 'Rose circle', detail: (await ev(page, () => window.__combos()))[1] })
       a.push({ name: 'pad image still there', pass: (await padThumb(page, 'A')).name === 'red.png', detail: JSON.stringify(await padThumb(page, 'A')) })
       const sig1 = await sig(page)
       a.push({ name: 'canvas unchanged after re-press', pass: dist(sig0, sig1) < 80, detail: dist(sig0, sig1).toFixed(1) })
       await page.keyboard.press('1'); await sleep(600)
-      a.push({ name: 'edit survives keyboard re-press too', pass: (await ev(page, () => window.__combos()))[0] === 'Rose circle', detail: (await ev(page, () => window.__combos()))[0] })
+      a.push({ name: 'edit survives keyboard re-press too', pass: (await ev(page, () => window.__combos()))[1] === 'Rose circle', detail: (await ev(page, () => window.__combos()))[1] })
       record('E14 same-pad-noop', a)
     } catch (e) { record('E14 same-pad-noop', a, e.message) } finally { await ctx.close() }
   }
@@ -527,7 +532,7 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
       a.push({ name: 'upload toast at top in landscape', pass: !!tr && tr.y < 100, detail: JSON.stringify(tr) })
       await ev(page, () => window.__setPadBtn('A')); await sleep(600)
       const tr2 = await ev(page, () => window.__toastRect())
-      a.push({ name: 'one-click save toast at top in landscape', pass: String(await toast(page)).startsWith('Saved A') && !!tr2 && tr2.y < 100, detail: JSON.stringify({ tr2, t: String(await toast(page)) }) })
+      a.push({ name: 'one-click save toast at top in landscape', pass: String(await toast(page)).startsWith('Saved 1') && !!tr2 && tr2.y < 100, detail: JSON.stringify({ tr2, t: String(await toast(page)) }) })
       a.push({ name: 'no popup in landscape', pass: (await ev(page, () => document.body.textContent.includes('This is Config mode'))) === false, detail: '' })
       record('E18 landscape', a)
     } catch (e) { record('E18 landscape', a, e.message) } finally { await ctx.close() }
@@ -666,7 +671,7 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
       for (const [label, L] of shapes) {
         await ev(page, (ll) => window.__touchPad(ll), L); await sleep(600) // target the pad first
         await ev(page, (l) => window.__setShape(l), label); await sleep(2000)
-        a.push({ name: `${label} selected`, pass: (await ev(page, () => window.__combos()))[0] === label, detail: (await ev(page, () => window.__combos()))[0] })
+        a.push({ name: `${label} selected`, pass: (await ev(page, () => window.__combos()))[1] === label, detail: (await ev(page, () => window.__combos()))[1] })
         sigs[label] = await sig(page)
         await ev(page, (ll) => window.__setPadBtn(ll), L); await sleep(500)
         const chip = await ev(page, (ll) => window.__chip(ll), L)
@@ -679,13 +684,13 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
       const nearest = (s) => Object.entries(sigs).reduce((best, [k, r]) => (dist(s, r) < dist(s, sigs[best]) ? k : best), 'Triangle')
       // reload: the last-saved pad (C, star) is targeted and restored
       await page.reload({ waitUntil: 'load' }); await page.waitForSelector('canvas.viz'); await sleep(2500)
-      a.push({ name: 'star restored after reload (targeted pad)', pass: (await ev(page, () => window.__combos()))[0] === 'Star', detail: (await ev(page, () => window.__combos()))[0] })
+      a.push({ name: 'star restored after reload (targeted pad)', pass: (await ev(page, () => window.__combos()))[1] === 'Star', detail: (await ev(page, () => window.__combos()))[1] })
       await ev(page, () => window.__touchPad('A')); await sleep(1200)
-      a.push({ name: 'pad A loads triangle', pass: (await ev(page, () => window.__combos()))[0] === 'Triangle', detail: (await ev(page, () => window.__combos()))[0] })
+      a.push({ name: 'pad A loads triangle', pass: (await ev(page, () => window.__combos()))[1] === 'Triangle', detail: (await ev(page, () => window.__combos()))[1] })
       const sA = await sig(page)
       a.push({ name: 'triangle renders after reload', pass: nearest(sA) === 'Triangle', detail: `nearest=${nearest(sA)}` })
       await ev(page, () => window.__touchPad('B')); await sleep(1200)
-      a.push({ name: 'pad B loads inverted triangle', pass: (await ev(page, () => window.__combos()))[0] === 'Inverted triangle', detail: (await ev(page, () => window.__combos()))[0] })
+      a.push({ name: 'pad B loads inverted triangle', pass: (await ev(page, () => window.__combos()))[1] === 'Inverted triangle', detail: (await ev(page, () => window.__combos()))[1] })
       const stored = await pads(page)
       a.push({ name: 'stored configs carry new shape values', pass: stored[0]?.config?.windowShape === 'triangle' && stored[1]?.config?.windowShape === 'triangle-down' && stored[2]?.config?.windowShape === 'star', detail: JSON.stringify(stored.map((x) => x?.config?.windowShape)) })
       record('E23 shape-persistence', a)
@@ -1020,7 +1025,7 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
       })
       let si = await setInfo()
       a.push({ name: 'exactly one Set button', pass: si.count === 1, detail: `count=${si.count}` })
-      a.push({ name: 'starts as Set pad A', pass: si.label === 'Set pad A', detail: String(si.label) })
+      a.push({ name: 'starts as Set pad 1', pass: si.label === 'Set pad 1', detail: String(si.label) })
       a.push({ name: 'not attached to any pad row', pass: si.onRow === false, detail: '' })
       // scroll the panel to the bottom: the footer must not move
       await ev(page, () => { const s = document.querySelector('.slim-scroll'); if (s) s.scrollTop = s.scrollHeight })
@@ -1033,7 +1038,7 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
       // label follows the targeted pad
       await ev(page, () => window.__touchPad('C')); await sleep(600)
       si = await setInfo()
-      a.push({ name: 'label follows target (Set pad C)', pass: si.label === 'Set pad C' && si.count === 1, detail: String(si.label) })
+      a.push({ name: 'label follows target (Set pad 3)', pass: si.label === 'Set pad 3' && si.count === 1, detail: String(si.label) })
       record('E31 anchored-set-geometry', a)
     } catch (e) { record('E31 anchored-set-geometry', a, e.message) } finally { await ctx.close() }
   }
@@ -1119,6 +1124,39 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
       a.push({ name: 'edit without Set is not saved to the pad', pass: back === '1400', detail: String(back) })
       record('E33 slider-fill-and-edit-not-save', a)
     } catch (e) { record('E33 slider-fill-and-edit-not-save', a, e.message) } finally { await ctx.close() }
+  }
+
+  // E34: fullscreen disables window size — in Fullscreen there is no window
+  // to size (computeWindowBox returns the full canvas), so the slider dims
+  // out, click-to-edit disappears, and the readout explains the substitution
+  // ('full screen'); leaving Fullscreen restores the control untouched
+  {
+    const a = []
+    const { ctx, page } = await newPage(browser, 'desktop')
+    try {
+      const ws = () =>
+        ev(page, () => {
+          const root = document.querySelector('span[aria-label="Window size"]')
+          const thumb = root?.querySelector('[role=slider]')
+          return {
+            disabled: root?.hasAttribute('data-disabled') ?? null,
+            dimmed: !!root?.closest('div.pointer-events-none'),
+            editBtn: !!document.querySelector('[aria-label="Edit Window size"]'),
+            text: document.body.textContent.includes('full screen'),
+            value: thumb?.getAttribute('aria-valuenow'),
+          }
+        })
+      let s = await ws()
+      a.push({ name: 'arch: window size enabled + editable', pass: s.disabled === false && !s.dimmed && s.editBtn && !s.text && s.value === '92', detail: JSON.stringify(s) })
+      await ev(page, () => window.__setShape('Fullscreen')); await sleep(800)
+      s = await ws()
+      a.push({ name: 'fullscreen: slider disabled, row dimmed, edit gone', pass: s.disabled === true && s.dimmed && !s.editBtn, detail: JSON.stringify(s) })
+      a.push({ name: 'fullscreen: readout explains substitution', pass: s.text, detail: '' })
+      await ev(page, () => window.__setShape('Gothic arch')); await sleep(800)
+      s = await ws()
+      a.push({ name: 'back to arch: control restored untouched', pass: s.disabled === false && !s.dimmed && s.editBtn && !s.text && s.value === '92', detail: JSON.stringify(s) })
+      record('E34 fullscreen-window-size', a)
+    } catch (e) { record('E34 fullscreen-window-size', a, e.message) } finally { await ctx.close() }
   }
 
   await browser.close()

@@ -8,9 +8,9 @@ interface Props {
 }
 
 /**
- * Performance pads A–D. A press always LOADS the pad (empty pads load the
+ * Performance pads 1–4. A press always LOADS the pad (empty pads load the
  * default look) — pads never save on press. Saving is the panel's one-click
- * Set button. Desktop keys 1–4 mirror the pads.
+ * Set button. Desktop keys 1–4 mirror the pads (the label IS the key hint).
  */
 export function PresetPads({ pads, activePad, onTrigger }: Props) {
   return (
@@ -38,9 +38,6 @@ export function PresetPads({ pads, activePad, onTrigger }: Props) {
             style={{ touchAction: 'manipulation' }}
           >
             {label}
-            <span className="absolute right-1 top-0.5 hidden font-mono text-[9px] text-dim/70 md:block">
-              {i + 1}
-            </span>
           </button>
         )
       })}

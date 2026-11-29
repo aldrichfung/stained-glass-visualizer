@@ -86,7 +86,7 @@ export const WINDOW_LABELS: Record<WindowShape, string> = {
   lancets: 'Twin lancets',
   quatrefoil: 'Quatrefoil',
   rose: 'Rose circle',
-  full: 'Full bleed (no wall)',
+  full: 'Fullscreen',
   triangle: 'Triangle',
   'triangle-down': 'Inverted triangle',
   star: 'Star',

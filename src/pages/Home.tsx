@@ -74,7 +74,7 @@ export default function Home() {
   const [panelOpen, setPanelOpen] = useState(false)
   const [desktopPanelOpen, setDesktopPanelOpen] = useState(true)
   // performance pads A–D: user-saved looks, persisted in this browser.
-  // Exactly one pad is targeted at all times — pad A on a fresh install.
+  // Exactly one pad is targeted at all times — pad 1 on a fresh install.
   const [presets, setPresets] = useState<PresetSlots>(loadPresets)
   const [activePad, setActivePad] = useState<number>(loadActivePad)
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null)

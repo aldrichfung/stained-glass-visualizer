@@ -296,6 +296,21 @@ function Row({
 export function ControlPanel(p: Props) {
   const audioInput = useRef<HTMLInputElement>(null)
   const c = p.config
+  // one-shot green flash on the Set button confirming a successful save
+  const [savedPulse, setSavedPulse] = useState(false)
+  const pulseTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(
+    () => () => {
+      if (pulseTimer.current) clearTimeout(pulseTimer.current)
+    },
+    [],
+  )
+  const handleSet = () => {
+    p.onSetPad(p.activePad)
+    if (pulseTimer.current) clearTimeout(pulseTimer.current)
+    setSavedPulse(true)
+    pulseTimer.current = setTimeout(() => setSavedPulse(false), 550)
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -633,6 +648,20 @@ export function ControlPanel(p: Props) {
       {/* GLASS */}
       <section className="space-y-4">
         <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-ink/80">Glass</h2>
+        <Row label="Color treatment">
+          <Select value={c.colorMode} onValueChange={(v) => p.onConfig({ colorMode: v as ColorMode })}>
+            <SelectTrigger className="h-11 border-widget bg-widget/40 text-ink">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="border-widget bg-panel text-ink">
+              {(Object.keys(COLOR_LABELS) as ColorMode[]).map((k) => (
+                <SelectItem key={k} value={k} className="focus:bg-widget">
+                  {COLOR_LABELS[k]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Row>
         <Row label="Setting">
           <Select
             value={c.windowShape}
@@ -667,26 +696,33 @@ export function ControlPanel(p: Props) {
             </SelectContent>
           </Select>
         </Row>
-        <Row
-          label="Window size"
-          value={`${Math.round(c.windowSize * 100)}%`}
-          edit={{
-            value: Math.round(c.windowSize * 100),
-            min: 50,
-            max: 100,
-            step: 2,
-            onCommit: (v) => p.onConfig({ windowSize: v / 100 }),
-          }}
-        >
-          <Slider
-            value={[c.windowSize * 100]}
-            min={50}
-            max={100}
-            step={2}
-            onValueChange={([v]) => p.onConfig({ windowSize: v / 100 })}
-            aria-label="Window size"
-          />
-        </Row>
+        <div className={c.windowShape === 'full' ? 'pointer-events-none opacity-35' : ''}>
+          <Row
+            label="Window size"
+            value={c.windowShape === 'full' ? 'full screen' : `${Math.round(c.windowSize * 100)}%`}
+            edit={
+              c.windowShape === 'full'
+                ? undefined
+                : {
+                    value: Math.round(c.windowSize * 100),
+                    min: 50,
+                    max: 100,
+                    step: 2,
+                    onCommit: (v) => p.onConfig({ windowSize: v / 100 }),
+                  }
+            }
+          >
+            <Slider
+              value={[c.windowSize * 100]}
+              min={50}
+              max={100}
+              step={2}
+              disabled={c.windowShape === 'full'}
+              onValueChange={([v]) => p.onConfig({ windowSize: v / 100 })}
+              aria-label="Window size"
+            />
+          </Row>
+        </div>
         <div className={c.fitMode === 'contain' ? 'pointer-events-none opacity-35' : ''}>
           <Row
             label="Window aspect"
@@ -763,20 +799,6 @@ export function ControlPanel(p: Props) {
       {/* REACTION */}
       <section className="space-y-4 pb-2">
         <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-ink/80">Reaction</h2>
-        <Row label="Color treatment">
-          <Select value={c.colorMode} onValueChange={(v) => p.onConfig({ colorMode: v as ColorMode })}>
-            <SelectTrigger className="h-11 border-widget bg-widget/40 text-ink">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="border-widget bg-panel text-ink">
-              {(Object.keys(COLOR_LABELS) as ColorMode[]).map((k) => (
-                <SelectItem key={k} value={k} className="focus:bg-widget">
-                  {COLOR_LABELS[k]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Row>
         <Row label="Frequency mapping">
           <Select value={c.mapping} onValueChange={(v) => p.onConfig({ mapping: v as EnergyMapping })}>
             <SelectTrigger className="h-11 border-widget bg-widget/40 text-ink">
@@ -888,7 +910,7 @@ export function ControlPanel(p: Props) {
         </div>
         <div className={c.beatPulse ? '' : 'opacity-40'}>
           <Row
-            label="Pulse Strength"
+            label="Grid Pulse"
             value={`${Math.round(c.pulseStrength * 100)}%`}
             edit={{
               value: Math.round(c.pulseStrength * 100),
@@ -906,7 +928,7 @@ export function ControlPanel(p: Props) {
               step={5}
               disabled={!c.beatPulse}
               onValueChange={([v]) => p.onConfig({ pulseStrength: v / 100 })}
-              aria-label="Pulse Strength"
+              aria-label="Grid Pulse"
             />
           </Row>
         </div>
@@ -922,8 +944,12 @@ export function ControlPanel(p: Props) {
       <div className="shrink-0 border-t border-widget/60 bg-panel p-3">
         <Button
           aria-label={`Set pad ${PAD_LABELS[p.activePad]}`}
-          onClick={() => p.onSetPad(p.activePad)}
-          className="h-11 w-full gap-2 bg-accent font-mono text-xs uppercase tracking-[0.2em] text-void hover:bg-accent/85"
+          onClick={handleSet}
+          className={`h-11 w-full gap-2 font-mono text-xs uppercase tracking-[0.2em] transition-all duration-300 ${
+            savedPulse
+              ? 'scale-[1.03] bg-lime text-void shadow-[0_0_24px_rgba(162,219,60,0.6)] hover:bg-lime'
+              : 'bg-accent text-void hover:bg-accent/85'
+          }`}
         >
           Set · pad {PAD_LABELS[p.activePad]}
         </Button>

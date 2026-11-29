@@ -1,15 +1,15 @@
 {
   "suite": "pad-redesign-e2e-suite.cjs",
-  "startedAt": "2026-11-29T13:52:49.179Z",
-  "durationSec": 328,
+  "startedAt": "2026-11-29T16:26:59.997Z",
+  "durationSec": 332,
   "git": {
-    "commit": "7d44f53",
+    "commit": "cbbd41d",
     "branch": "main",
     "dirty": true
   },
   "summary": {
-    "total": 28,
-    "passed": 28,
+    "total": 29,
+    "passed": 29,
     "failed": 0,
     "skipped": 1
   },
@@ -21,7 +21,7 @@
         {
           "name": "A targeted by default",
           "pass": true,
-          "detail": "[{\"label\":\"A\",\"current\":true,\"pulsing\":false},{\"label\":\"B\",\"current\":false,\"pulsing\":false},{\"label\":\"C\",\"current\":false,\"pulsing\":false},{\"label\":\"D\",\"current\":false,\"pulsing\":false}]"
+          "detail": "[{\"label\":\"1\",\"current\":true,\"pulsing\":false},{\"label\":\"2\",\"current\":false,\"pulsing\":false},{\"label\":\"3\",\"current\":false,\"pulsing\":false},{\"label\":\"4\",\"current\":false,\"pulsing\":false}]"
         },
         {
           "name": "no reference image section",
@@ -36,10 +36,10 @@
         {
           "name": "default look shown (arch/jewel)",
           "pass": true,
-          "detail": "Gothic arch|Contain (fit whole image)|Structure (follows image)|Jewel tones|Radial (bass at center)"
+          "detail": "Jewel tones|Gothic arch|Contain (fit whole image)|Structure (follows image)|Radial (bass at center)"
         },
         {
-          "name": "Pulse Strength renamed",
+          "name": "Grid Pulse renamed",
           "pass": true,
           "detail": ""
         },
@@ -150,7 +150,7 @@
         {
           "name": "no arm pulse on any row",
           "pass": true,
-          "detail": "[{\"label\":\"A\",\"current\":true,\"pulsing\":false},{\"label\":\"B\",\"current\":false,\"pulsing\":false},{\"label\":\"C\",\"current\":false,\"pulsing\":false},{\"label\":\"D\",\"current\":false,\"pulsing\":false}]"
+          "detail": "[{\"label\":\"1\",\"current\":true,\"pulsing\":false},{\"label\":\"2\",\"current\":false,\"pulsing\":false},{\"label\":\"3\",\"current\":false,\"pulsing\":false},{\"label\":\"4\",\"current\":false,\"pulsing\":false}]"
         },
         {
           "name": "saved pad becomes targeted",
@@ -167,7 +167,7 @@
         {
           "name": "B targeted after touch press",
           "pass": true,
-          "detail": "[{\"label\":\"A\",\"current\":false,\"pulsing\":false},{\"label\":\"B\",\"current\":true,\"pulsing\":false},{\"label\":\"C\",\"current\":false,\"pulsing\":false},{\"label\":\"D\",\"current\":false,\"pulsing\":false}]"
+          "detail": "[{\"label\":\"1\",\"current\":false,\"pulsing\":false},{\"label\":\"2\",\"current\":true,\"pulsing\":false},{\"label\":\"3\",\"current\":false,\"pulsing\":false},{\"label\":\"4\",\"current\":false,\"pulsing\":false}]"
         },
         {
           "name": "controls show defaults",
@@ -177,7 +177,7 @@
         {
           "name": "keyboard 1 loads A",
           "pass": true,
-          "detail": "[{\"label\":\"A\",\"current\":true,\"pulsing\":false},{\"label\":\"B\",\"current\":false,\"pulsing\":false},{\"label\":\"C\",\"current\":false,\"pulsing\":false},{\"label\":\"D\",\"current\":false,\"pulsing\":false}]"
+          "detail": "[{\"label\":\"1\",\"current\":true,\"pulsing\":false},{\"label\":\"2\",\"current\":false,\"pulsing\":false},{\"label\":\"3\",\"current\":false,\"pulsing\":false},{\"label\":\"4\",\"current\":false,\"pulsing\":false}]"
         },
         {
           "name": "A config restored (rose)",
@@ -199,12 +199,12 @@
         {
           "name": "upload to targeted pad renders red",
           "pass": true,
-          "detail": "264.5"
+          "detail": "271.7"
         },
         {
           "name": "upload to non-targeted B leaves canvas alone",
           "pass": true,
-          "detail": "68.6"
+          "detail": "70.6"
         },
         {
           "name": "B row shows its thumbnail",
@@ -214,7 +214,7 @@
         {
           "name": "load B renders green",
           "pass": true,
-          "detail": "red↔green=432"
+          "detail": "red↔green=436"
         },
         {
           "name": "A row still shows red thumbnail",
@@ -224,7 +224,7 @@
         {
           "name": "load A renders red again",
           "pass": true,
-          "detail": "red=43 green=432"
+          "detail": "red=32 green=432"
         }
       ],
       "error": null
@@ -256,7 +256,7 @@
         {
           "name": "each pad has a distinct built-in default image",
           "pass": true,
-          "detail": "216 195 99 220 233 204"
+          "detail": "214 192 99 219 231 204"
         }
       ],
       "error": null
@@ -288,7 +288,7 @@
         {
           "name": "X clears, pad stays targeted",
           "pass": true,
-          "detail": "[{\"label\":\"A\",\"current\":false,\"pulsing\":false},{\"label\":\"B\",\"current\":true,\"pulsing\":false},{\"label\":\"C\",\"current\":false,\"pulsing\":false},{\"label\":\"D\",\"current\":false,\"pulsing\":false}]"
+          "detail": "[{\"label\":\"1\",\"current\":false,\"pulsing\":false},{\"label\":\"2\",\"current\":true,\"pulsing\":false},{\"label\":\"3\",\"current\":false,\"pulsing\":false},{\"label\":\"4\",\"current\":false,\"pulsing\":false}]"
         },
         {
           "name": "targeted clear resets panel to defaults",
@@ -327,7 +327,7 @@
         {
           "name": "B still targeted after reload",
           "pass": true,
-          "detail": "[{\"label\":\"A\",\"current\":false,\"pulsing\":false},{\"label\":\"B\",\"current\":true,\"pulsing\":false},{\"label\":\"C\",\"current\":false,\"pulsing\":false},{\"label\":\"D\",\"current\":false,\"pulsing\":false}]"
+          "detail": "[{\"label\":\"1\",\"current\":false,\"pulsing\":false},{\"label\":\"2\",\"current\":true,\"pulsing\":false},{\"label\":\"3\",\"current\":false,\"pulsing\":false},{\"label\":\"4\",\"current\":false,\"pulsing\":false}]"
         },
         {
           "name": "B image materialized on startup",
@@ -359,7 +359,7 @@
         {
           "name": "canvas reverts to built-in default image",
           "pass": true,
-          "detail": "132.6"
+          "detail": "155.8"
         },
         {
           "name": "row X wipes the whole pad",
@@ -376,7 +376,7 @@
         {
           "name": "legacy config applied on startup",
           "pass": true,
-          "detail": "Quatrefoil|Contain (fit whole image)|Structure (follows image)|Cathedral (ruby · cobalt · gold)|Radial (bass at center)"
+          "detail": "Cathedral (ruby · cobalt · gold)|Quatrefoil|Contain (fit whole image)|Structure (follows image)|Radial (bass at center)"
         },
         {
           "name": "cycleSec scrubbed on next persist",
@@ -435,7 +435,7 @@
         {
           "name": "canvas unchanged after re-press",
           "pass": true,
-          "detail": "34.6"
+          "detail": "44.0"
         },
         {
           "name": "edit survives keyboard re-press too",
@@ -462,7 +462,7 @@
         {
           "name": "B and A render different looks",
           "pass": true,
-          "detail": "273.0"
+          "detail": "272.0"
         },
         {
           "name": "saved image still on pad A",
@@ -486,12 +486,12 @@
         {
           "name": "upload changes what is on the canvas",
           "pass": true,
-          "detail": "235.4"
+          "detail": "241.0"
         },
         {
           "name": "uploaded look still on canvas after sheet closes",
           "pass": true,
-          "detail": "42.0"
+          "detail": "43.4"
         }
       ],
       "error": null
@@ -503,12 +503,12 @@
         {
           "name": "fresh state: all four chips red",
           "pass": true,
-          "detail": "[{\"label\":\"Pad A: default look\",\"color\":\"rgb(248, 113, 113)\",\"borderColor\":\"rgba(239, 68, 68, 0.6)\"},{\"label\":\"Pad B: default look\",\"color\":\"rgb(248, 113, 113)\",\"borderColor\":\"rgba(239, 68, 68, 0.6)\"},{\"label\":\"Pad C: default look\",\"color\":\"rgb(248, 113, 113)\",\"borderColor\":\"rgba(239, 68, 68, 0.6)\"},{\"label\":\"Pad D: default look\",\"color\":\"rgb(248, 113, 113)\",\"borderColor\":\"rgba(239, 68, 68, 0.6)\"}]"
+          "detail": "[{\"label\":\"Pad 1: default look\",\"color\":\"rgb(248, 113, 113)\",\"borderColor\":\"rgba(239, 68, 68, 0.6)\"},{\"label\":\"Pad 2: default look\",\"color\":\"rgb(248, 113, 113)\",\"borderColor\":\"rgba(239, 68, 68, 0.6)\"},{\"label\":\"Pad 3: default look\",\"color\":\"rgb(248, 113, 113)\",\"borderColor\":\"rgba(239, 68, 68, 0.6)\"},{\"label\":\"Pad 4: default look\",\"color\":\"rgb(248, 113, 113)\",\"borderColor\":\"rgba(239, 68, 68, 0.6)\"}]"
         },
         {
           "name": "custom save turns A green",
           "pass": true,
-          "detail": "{\"label\":\"Pad A: custom look saved\",\"color\":\"rgb(74, 222, 128)\",\"borderColor\":\"rgba(34, 197, 94, 0.7)\"}"
+          "detail": "{\"label\":\"Pad 1: custom look saved\",\"color\":\"rgb(74, 222, 128)\",\"borderColor\":\"rgba(34, 197, 94, 0.7)\"}"
         },
         {
           "name": "untouched pads stay red",
@@ -518,17 +518,17 @@
         {
           "name": "default-equal save stays red",
           "pass": true,
-          "detail": "{\"label\":\"Pad B: default look\",\"color\":\"rgb(248, 113, 113)\",\"borderColor\":\"rgba(239, 68, 68, 0.6)\"}"
+          "detail": "{\"label\":\"Pad 2: default look\",\"color\":\"rgb(248, 113, 113)\",\"borderColor\":\"rgba(239, 68, 68, 0.6)\"}"
         },
         {
           "name": "image-only difference turns D green",
           "pass": true,
-          "detail": "{\"label\":\"Pad D: custom look saved\",\"color\":\"rgb(74, 222, 128)\",\"borderColor\":\"rgba(34, 197, 94, 0.7)\"}"
+          "detail": "{\"label\":\"Pad 4: custom look saved\",\"color\":\"rgb(74, 222, 128)\",\"borderColor\":\"rgba(34, 197, 94, 0.7)\"}"
         },
         {
           "name": "clear returns A to red",
           "pass": true,
-          "detail": "{\"label\":\"Pad A: default look\",\"color\":\"rgb(248, 113, 113)\",\"borderColor\":\"rgba(239, 68, 68, 0.6)\"}"
+          "detail": "{\"label\":\"Pad 1: default look\",\"color\":\"rgb(248, 113, 113)\",\"borderColor\":\"rgba(239, 68, 68, 0.6)\"}"
         },
         {
           "name": "chip status persists across reload",
@@ -560,7 +560,7 @@
         {
           "name": "canvas left the demo",
           "pass": true,
-          "detail": "206.9"
+          "detail": "204.8"
         },
         {
           "name": "upload to B auto-saved",
@@ -575,7 +575,7 @@
         {
           "name": "press A — canvas matches A",
           "pass": true,
-          "detail": "demo=222 A=66 B=288"
+          "detail": "demo=221 A=68 B=286"
         },
         {
           "name": "load A — thumbnail red-dominant",
@@ -585,7 +585,7 @@
         {
           "name": "press B — canvas matches B",
           "pass": true,
-          "detail": "demo=206 A=269 B=35"
+          "detail": "demo=206 A=266 B=35"
         },
         {
           "name": "load B — thumbnail green-dominant",
@@ -595,12 +595,12 @@
         {
           "name": "canvas matches B after reload",
           "pass": true,
-          "detail": "demo=207 A=276 B=38"
+          "detail": "demo=208 A=274 B=39"
         },
         {
           "name": "B still targeted after reload",
           "pass": true,
-          "detail": "[{\"label\":\"A\",\"current\":false,\"pulsing\":false},{\"label\":\"B\",\"current\":true,\"pulsing\":false},{\"label\":\"C\",\"current\":false,\"pulsing\":false},{\"label\":\"D\",\"current\":false,\"pulsing\":false},{\"label\":\"A\",\"current\":false,\"pulsing\":false},{\"label\":\"B\",\"current\":true,\"pulsing\":false},{\"label\":\"C\",\"current\":false,\"pulsing\":false},{\"label\":\"D\",\"current\":false,\"pulsing\":false}]"
+          "detail": "[{\"label\":\"1\",\"current\":false,\"pulsing\":false},{\"label\":\"2\",\"current\":true,\"pulsing\":false},{\"label\":\"3\",\"current\":false,\"pulsing\":false},{\"label\":\"4\",\"current\":false,\"pulsing\":false},{\"label\":\"1\",\"current\":false,\"pulsing\":false},{\"label\":\"2\",\"current\":true,\"pulsing\":false},{\"label\":\"3\",\"current\":false,\"pulsing\":false},{\"label\":\"4\",\"current\":false,\"pulsing\":false}]"
         },
         {
           "name": "B image rematerialized after reload",
@@ -622,7 +622,7 @@
         {
           "name": "pad A saved, chip green",
           "pass": true,
-          "detail": "{\"label\":\"Pad A: custom look saved\",\"color\":\"rgb(74, 222, 128)\",\"borderColor\":\"rgba(34, 197, 94, 0.7)\"}"
+          "detail": "{\"label\":\"Pad 1: custom look saved\",\"color\":\"rgb(74, 222, 128)\",\"borderColor\":\"rgba(34, 197, 94, 0.7)\"}"
         },
         {
           "name": "Inverted triangle selected",
@@ -632,7 +632,7 @@
         {
           "name": "pad B saved, chip green",
           "pass": true,
-          "detail": "{\"label\":\"Pad B: custom look saved\",\"color\":\"rgb(74, 222, 128)\",\"borderColor\":\"rgba(34, 197, 94, 0.7)\"}"
+          "detail": "{\"label\":\"Pad 2: custom look saved\",\"color\":\"rgb(74, 222, 128)\",\"borderColor\":\"rgba(34, 197, 94, 0.7)\"}"
         },
         {
           "name": "Star selected",
@@ -642,12 +642,12 @@
         {
           "name": "pad C saved, chip green",
           "pass": true,
-          "detail": "{\"label\":\"Pad C: custom look saved\",\"color\":\"rgb(74, 222, 128)\",\"borderColor\":\"rgba(34, 197, 94, 0.7)\"}"
+          "detail": "{\"label\":\"Pad 3: custom look saved\",\"color\":\"rgb(74, 222, 128)\",\"borderColor\":\"rgba(34, 197, 94, 0.7)\"}"
         },
         {
           "name": "three shapes render distinctly",
           "pass": true,
-          "detail": "tri-inv=211 tri-star=163 inv-star=205"
+          "detail": "tri-inv=215 tri-star=161 inv-star=206"
         },
         {
           "name": "star restored after reload (targeted pad)",
@@ -783,17 +783,17 @@
         {
           "name": "cycles A→B→C→D in order",
           "pass": true,
-          "detail": "ABCDABC"
+          "detail": "ABCDAB"
         },
         {
           "name": "wraps back to A",
           "pass": true,
-          "detail": "ABCDABC"
+          "detail": "ABCDAB"
         },
         {
           "name": "every cycle stop renders a distinct look",
           "pass": true,
-          "detail": "215 187 127 227 231 196"
+          "detail": "208 187 123 228 229 201"
         }
       ],
       "error": null
@@ -882,17 +882,17 @@
         {
           "name": "beat mode cycles A→B→C→D in order",
           "pass": true,
-          "detail": "ABCDABC (7 stops)"
+          "detail": "ABCDABCD (8 stops)"
         },
         {
           "name": "switches land in beat time (~1.9s grid, not the 10s timer)",
           "pass": true,
-          "detail": "1.84 1.99 1.81 2.93 2.17"
+          "detail": "1.84 1.82 1.96 2.30 2.02 1.82"
         },
         {
           "name": "silence stops switching (no timer fallback)",
           "pass": true,
-          "detail": "held C"
+          "detail": "held D"
         }
       ],
       "error": null
@@ -904,7 +904,7 @@
         {
           "name": "beat auto advanced A→B",
           "pass": true,
-          "detail": "4.2s"
+          "detail": "3.5s"
         },
         {
           "name": "manual press holds (no premature switch)",
@@ -914,7 +914,7 @@
         {
           "name": "cycle resumes after a full beat dwell",
           "pass": true,
-          "detail": "5.1s after press"
+          "detail": "4.4s after press"
         },
         {
           "name": "editing pauses beat mode",
@@ -934,7 +934,7 @@
         {
           "name": "advance after resume",
           "pass": true,
-          "detail": "3.6s"
+          "detail": "4.2s"
         },
         {
           "name": "mode off after reload",
@@ -1001,9 +1001,9 @@
           "detail": "count=1"
         },
         {
-          "name": "starts as Set pad A",
+          "name": "starts as Set pad 1",
           "pass": true,
-          "detail": "Set pad A"
+          "detail": "Set pad 1"
         },
         {
           "name": "not attached to any pad row",
@@ -1021,9 +1021,9 @@
           "detail": "{\"x\":993,\"y\":664,\"w\":275,\"h\":44} → {\"x\":993,\"y\":664,\"w\":275,\"h\":44}"
         },
         {
-          "name": "label follows target (Set pad C)",
+          "name": "label follows target (Set pad 3)",
           "pass": true,
-          "detail": "Set pad C"
+          "detail": "Set pad 3"
         }
       ],
       "error": null
@@ -1103,6 +1103,33 @@
           "name": "edit without Set is not saved to the pad",
           "pass": true,
           "detail": "1400"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "E34 fullscreen-window-size",
+      "pass": true,
+      "asserts": [
+        {
+          "name": "arch: window size enabled + editable",
+          "pass": true,
+          "detail": "{\"disabled\":false,\"dimmed\":false,\"editBtn\":true,\"text\":false,\"value\":\"92\"}"
+        },
+        {
+          "name": "fullscreen: slider disabled, row dimmed, edit gone",
+          "pass": true,
+          "detail": "{\"disabled\":true,\"dimmed\":true,\"editBtn\":false,\"text\":true,\"value\":\"92\"}"
+        },
+        {
+          "name": "fullscreen: readout explains substitution",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "back to arch: control restored untouched",
+          "pass": true,
+          "detail": "{\"disabled\":false,\"dimmed\":false,\"editBtn\":true,\"text\":false,\"value\":\"92\"}"
         }
       ],
       "error": null
