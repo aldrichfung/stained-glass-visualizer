@@ -11,6 +11,7 @@ export type WindowShape =
   | 'triangle'
   | 'triangle-down'
   | 'star'
+  | 'heart'
 export type FitMode = 'cover' | 'contain'
 
 export interface GlassConfig {
@@ -89,6 +90,7 @@ export const WINDOW_LABELS: Record<WindowShape, string> = {
   triangle: 'Triangle',
   'triangle-down': 'Inverted triangle',
   star: 'Star',
+  heart: 'Heart',
 }
 
 export const FIT_LABELS: Record<FitMode, string> = {
