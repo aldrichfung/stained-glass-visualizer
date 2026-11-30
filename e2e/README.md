@@ -1,6 +1,6 @@
 # E2E suite
 
-`pad-redesign-e2e-suite.cjs` — 30 end-to-end tests covering the per-pad image
+`pad-redesign-e2e-suite.cjs` — 31 end-to-end tests covering the per-pad image
 bindings (each pad row owns its upload/thumbnail/remove controls; there is no
 central reference-image strip), always-targeted pads, the anchored one-click
 Set (settings only — images live on the rows), pad status chips, window shapes,
@@ -10,14 +10,15 @@ auto-cycle (E28 beat-quantized cycling + silence hold, E29 interference,
 E30 off/timed/beat mode UI), the anchored Set geometry (E31), click-to-edit
 slider values (E32: input filtering, clamp-to-bounds, Enter/blur commit,
 Escape cancel), slider fill geometry + edit-is-not-save (E33), and Fullscreen
-disabling the inert Window size control (E34).
+disabling the inert Window size control (E34), and reaction presets
+loading working settings without saving (E35).
 (E4/E16/E17 were removed with the arm/popup Set machinery; E20 was removed on
 request.)
 
 While toasts are disabled app-side (`TOASTS_ENABLED = false` in
 `src/lib/config.ts`), only E18 (whose subject is toast position in landscape)
 is skipped. All other tests had their toast verifications replaced with
-stored-state, thumbnail, chip, and canvas-pixel oracles — 29 run, 1 skips.
+stored-state, thumbnail, chip, and canvas-pixel oracles — 30 run, 1 skips.
 
 The beat-mode tests drive the built-in 128 BPM demo tone and require the
 browser flag `--autoplay-policy=no-user-gesture-required` (the suite sets it)

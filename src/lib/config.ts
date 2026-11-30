@@ -24,8 +24,7 @@ export interface GlassConfig {
   // internal fixed gains (not user-facing since the Punch/Strobe rework)
   sensitivity: number
   baseLight: number
-  beatPulse: boolean
-  pulseStrength: number // 0..1
+  pulseStrength: number // 0..1 — 0 disables the beat pulse (no toggle)
   fog: number // atmospheric haze between viewer and glass 0..1
   colorMode: ColorMode
   mapping: EnergyMapping
@@ -47,7 +46,6 @@ export const DEFAULT_CONFIG: GlassConfig = {
   strobe: 0.4,
   sensitivity: 1.4,
   baseLight: 0.35,
-  beatPulse: true,
   pulseStrength: 0.7,
   fog: 0.35,
   colorMode: 'jewel',

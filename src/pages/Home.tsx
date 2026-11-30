@@ -380,21 +380,20 @@ export default function Home() {
     }
   }, [])
 
-  // one button walks the mode cycle: off → timed → beat → off. Pressing it
-  // while paused (edit session) just resumes, whichever mode is active.
-  const toggleAutoCycle = useCallback(() => {
-    if (autoMode === 'off') {
-      setAutoMode('timed')
+  // three mode buttons select the cycle directly (one is always active).
+  // Switching modes starts the new mode fresh; re-pressing the ACTIVE mode
+  // while paused (edit session) just resumes it.
+  const selectAutoMode = useCallback(
+    (m: AutoMode) => {
+      if (m === autoMode) {
+        if (autoPaused) setAutoPaused(false)
+        return
+      }
+      setAutoMode(m)
       setAutoPaused(false)
-    } else if (autoPaused) {
-      setAutoPaused(false)
-    } else if (autoMode === 'timed') {
-      setAutoMode('beat')
-    } else {
-      setAutoMode('off')
-      setAutoPaused(false)
-    }
-  }, [autoMode, autoPaused])
+    },
+    [autoMode, autoPaused],
+  )
 
   const clearPad = useCallback(
     (i: number) => {
@@ -546,7 +545,7 @@ export default function Home() {
       autoPaused={autoPaused}
       autoSec={autoSec}
       beatDiv={beatDiv}
-      onAutoToggle={toggleAutoCycle}
+      onAutoMode={selectAutoMode}
       onAutoSec={setAutoSec}
       onBeatDiv={setBeatDiv}
       onListenDevice={startDeviceListen}

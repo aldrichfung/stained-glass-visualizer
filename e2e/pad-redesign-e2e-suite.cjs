@@ -1,7 +1,7 @@
 /* E2E suite for the simplification redesign: per-pad image bindings (each pad row owns
  * its upload/remove control; there is no central reference-image strip), always-targeted
  * pads, one-click anchored Set (settings only — images live on the rows), decluttered
- * panel. 30 tests (E1-E34, 1 skipped: E18's toast-position oracles are off; E4/E16/E17
+ * panel. 31 tests (E1-E35, 1 skipped: E18's toast-position oracles are off; E4/E16/E17
  * removed with the arm/popup machinery, E20 removed on request). Toast assertions were
  * stripped from all other tests — save/load confirmation is verified via stored state,
  * pad-row thumbnails, chips, and canvas pixels. Run: see e2e/README.md */
@@ -142,23 +142,28 @@ const INIT = () => {
     const cs = getComputedStyle(s)
     return { label: s.getAttribute('aria-label'), color: cs.color, borderColor: cs.borderColor }
   }
-  // auto-cycle: toggle button, state readout, slider drive. The button walks
-  // off → timed → beat → off; the slider swaps between seconds and beats
-  window.__autoToggle = () => {
-    const b = [...document.querySelectorAll('button[aria-label]')].find((x) => /auto-cycle/i.test(x.getAttribute('aria-label') || ''))
-    b?.click()
+  // auto-cycle: three pad-style mode buttons — exactly one is aria-pressed
+  // at all times (off/manual default). The config slider below swaps between
+  // seconds and beats and greys out disabled on off/manual.
+  const AUTO_BTN = { off: 'Auto-cycle off/manual', timed: 'Auto-cycle time cycle', beat: 'Auto-cycle beat cycle' }
+  window.__autoMode = (mode) => {
+    const b = [...document.querySelectorAll('button[aria-label]')].find((x) => x.getAttribute('aria-label') === AUTO_BTN[mode])
+    if (!b) throw new Error(`auto-cycle mode button ${mode} not found`)
+    b.click(); return true
   }
   window.__autoState = () => {
-    const b = [...document.querySelectorAll('button[aria-label]')].find((x) => /auto-cycle/i.test(x.getAttribute('aria-label') || ''))
-    const label = b ? b.getAttribute('aria-label') : null
+    const pressed = Object.keys(AUTO_BTN).filter((k) => document.querySelector(`button[aria-label="${AUTO_BTN[k]}"]`)?.getAttribute('aria-pressed') === 'true')
     const ts = document.querySelector('span[aria-label="Auto-cycle interval"] [role=slider]')
     const bs = document.querySelector('span[aria-label="Beat divider"] [role=slider]')
     const s = ts || bs
     const v = document.querySelector('[aria-label="Auto-cycle value"]')
+    const root = document.querySelector('span[aria-label="Auto-cycle interval"]') || document.querySelector('span[aria-label="Beat divider"]')
     return {
-      label,
-      mode: label === 'Start auto-cycle' ? 'off' : bs ? 'beat' : 'timed',
+      mode: pressed.length === 1 ? pressed[0] : null,
+      pressedCount: pressed.length,
       sliderLabel: ts ? 'Auto-cycle interval' : bs ? 'Beat divider' : null,
+      sliderDisabled: root?.hasAttribute('data-disabled') ?? null,
+      sliderDimmed: !!root?.closest('div.pointer-events-none'),
       sec: ts ? Number(ts.getAttribute('aria-valuenow')) : null,
       min: s ? Number(s.getAttribute('aria-valuemin')) : null,
       max: s ? Number(s.getAttribute('aria-valuemax')) : null,
@@ -798,14 +803,13 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
     const { ctx, page } = await newPage(browser, 'desktop')
     try {
       await sleep(5000) // let the four built-in default scenes prebake
+      a.push({ name: 'starts on pad A', pass: (await ev(page, () => window.__currentPad())) === 'A', detail: '' })
+      await ev(page, () => window.__autoMode('timed')); await sleep(200)
       const slider = page.locator('span[aria-label="Auto-cycle interval"] [role=slider]')
       await slider.focus(); await page.keyboard.press('Home'); await page.keyboard.press('ArrowRight'); await sleep(300)
       const st0 = await ev(page, () => window.__autoState())
-      a.push({ name: 'interval set to 2s', pass: st0.sec === 2, detail: JSON.stringify(st0) })
-      a.push({ name: 'starts on pad A', pass: (await ev(page, () => window.__currentPad())) === 'A', detail: '' })
+      a.push({ name: 'time cycle engaged, interval set to 2s', pass: st0.mode === 'timed' && st0.sec === 2, detail: JSON.stringify(st0) })
       const sigs = { A: await sig(page) }
-      await ev(page, () => window.__autoToggle()); await sleep(200)
-      a.push({ name: 'toggle shows timed-running state', pass: (await ev(page, () => window.__autoState())).label === 'Switch auto-cycle to beat mode', detail: JSON.stringify(await ev(page, () => window.__autoState())) })
       // observe ~12s: expect A B C D A
       const visits = []
       const t0 = Date.now()
@@ -844,9 +848,9 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
     }
     try {
       await sleep(4500) // prebake warmup
+      await ev(page, () => window.__autoMode('timed')); await sleep(200)
       const slider = page.locator('span[aria-label="Auto-cycle interval"] [role=slider]')
       await slider.focus(); await page.keyboard.press('Home'); await page.keyboard.press('ArrowRight'); await sleep(300)
-      await ev(page, () => window.__autoToggle())
       const tB = await untilPad('B', 5000)
       a.push({ name: 'auto advanced A→B', pass: tB !== null, detail: tB === null ? 'never' : `${tB.toFixed(1)}s` })
       // manual press resets the dwell: press D, must hold ~2s before wrapping to A
@@ -869,7 +873,7 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
       // reload: mode off, interval remembered
       await page.reload({ waitUntil: 'load' }); await page.waitForSelector('canvas.viz'); await sleep(2500)
       const st = await ev(page, () => window.__autoState())
-      a.push({ name: 'mode off after reload', pass: st.label === 'Start auto-cycle', detail: JSON.stringify(st) })
+      a.push({ name: 'mode off after reload', pass: st.mode === 'off', detail: JSON.stringify(st) })
       a.push({ name: 'interval persisted across reload', pass: st.sec === 2, detail: `sec=${st.sec}` })
       await sleep(2500)
       a.push({ name: 'no cycling while off', pass: (await ev(page, () => window.__currentPad())) === 'B', detail: await ev(page, () => window.__currentPad()) })
@@ -886,15 +890,15 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
     const { ctx, page } = await newPage(browser, 'desktop')
     try {
       await sleep(5000) // prebake the four built-in defaults
-      // prove the beat (not the timer) drives it: push timed interval to 10s
+      // prove the beat (not the timer) drives it: park the timed interval at
+      // 10s in time cycle mode, then switch to beat cycle
+      await ev(page, () => window.__autoMode('timed')); await sleep(200)
       const tSlider = page.locator('span[aria-label="Auto-cycle interval"] [role=slider]')
       await tSlider.focus(); await page.keyboard.press('End'); await sleep(200)
       a.push({ name: 'timed interval parked at 10s', pass: (await ev(page, () => window.__autoState())).sec === 10, detail: '' })
-      // off → timed → beat, then divider = 4 beats
-      await ev(page, () => window.__autoToggle()); await sleep(200)
-      await ev(page, () => window.__autoToggle()); await sleep(300)
+      await ev(page, () => window.__autoMode('beat')); await sleep(300)
       const stB = await ev(page, () => window.__autoState())
-      a.push({ name: 'beat mode engaged', pass: stB.mode === 'beat' && stB.label === 'Stop auto-cycle', detail: JSON.stringify(stB) })
+      a.push({ name: 'beat cycle engaged', pass: stB.mode === 'beat' && stB.pressedCount === 1, detail: JSON.stringify(stB) })
       const bSlider = page.locator('span[aria-label="Beat divider"] [role=slider]')
       await bSlider.focus(); await page.keyboard.press('Home'); await page.keyboard.press('ArrowRight'); await sleep(200)
       a.push({ name: 'divider set to 4 beats', pass: (await ev(page, () => window.__autoState())).value === '4 beats', detail: JSON.stringify(await ev(page, () => window.__autoState())) })
@@ -946,8 +950,7 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
     }
     try {
       await sleep(4500) // prebake warmup
-      await ev(page, () => window.__autoToggle()); await sleep(200)
-      await ev(page, () => window.__autoToggle()); await sleep(300) // beat mode
+      await ev(page, () => window.__autoMode('beat')); await sleep(300) // beat cycle
       const bSlider = page.locator('span[aria-label="Beat divider"] [role=slider]')
       await bSlider.focus(); await page.keyboard.press('Home'); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight'); await sleep(200) // 8 beats ≈ 3.75s
       await ev(page, () => window.__demoToggle()); await sleep(400)
@@ -973,35 +976,37 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
       // reload: mode off, divider remembered
       await page.reload({ waitUntil: 'load' }); await page.waitForSelector('canvas.viz'); await sleep(2500)
       const st = await ev(page, () => window.__autoState())
-      a.push({ name: 'mode off after reload', pass: st.mode === 'off' && st.label === 'Start auto-cycle', detail: JSON.stringify(st) })
+      a.push({ name: 'mode off after reload', pass: st.mode === 'off', detail: JSON.stringify(st) })
       a.push({ name: 'beat divider persisted across reload', pass: (await ev(page, () => localStorage.getItem('sgv-beat-divider'))) === '8', detail: await ev(page, () => localStorage.getItem('sgv-beat-divider')) })
       record('E29 beat-mode-interference', a)
     } catch (e) { record('E29 beat-mode-interference', a, e.message) } finally { await ctx.close() }
   }
 
-  // E30: auto-cycle mode UI — the one button walks off → timed → beat → off
-  // and the slider/labels follow the mode (seconds 1–10 vs beats 2/4/8/16/32)
+  // E30: auto-cycle mode UI — three pad-style mode buttons (exactly one
+  // always selected, off/manual by default); the config slider follows the
+  // mode (seconds 1–10 vs beats 2/4/8/16/32) and greys out disabled on
+  // off/manual, mirroring the contain-mode Window aspect treatment
   {
     const a = []
     const { ctx, page } = await newPage(browser, 'desktop')
     try {
       let st = await ev(page, () => window.__autoState())
-      a.push({ name: 'off: start label + seconds slider', pass: st.label === 'Start auto-cycle' && st.mode === 'off' && st.sliderLabel === 'Auto-cycle interval' && st.value === '3s', detail: JSON.stringify(st) })
-      a.push({ name: 'off: timed slider range 1–10', pass: st.min === 1 && st.max === 10, detail: `${st.min}–${st.max}` })
-      await ev(page, () => window.__autoToggle()); await sleep(250)
+      a.push({ name: 'off/manual selected by default, exactly one mode', pass: st.mode === 'off' && st.pressedCount === 1, detail: JSON.stringify(st) })
+      a.push({ name: 'off/manual: seconds slider visible but greyed out', pass: st.sliderLabel === 'Auto-cycle interval' && st.sliderDisabled === true && st.sliderDimmed === true && st.value === '3s' && st.min === 1 && st.max === 10, detail: JSON.stringify(st) })
+      await ev(page, () => window.__autoMode('timed')); await sleep(250)
       st = await ev(page, () => window.__autoState())
-      a.push({ name: 'timed: switch-to-beat label, seconds kept', pass: st.label === 'Switch auto-cycle to beat mode' && st.mode === 'timed' && st.sliderLabel === 'Auto-cycle interval' && st.value === '3s', detail: JSON.stringify(st) })
-      await ev(page, () => window.__autoToggle()); await sleep(250)
+      a.push({ name: 'time cycle: selected, seconds slider enabled', pass: st.mode === 'timed' && st.pressedCount === 1 && st.sliderLabel === 'Auto-cycle interval' && st.sliderDisabled === false && st.sliderDimmed === false && st.value === '3s' && st.min === 1 && st.max === 10, detail: JSON.stringify(st) })
+      await ev(page, () => window.__autoMode('beat')); await sleep(250)
       st = await ev(page, () => window.__autoState())
-      a.push({ name: 'beat: stop label + beat divider slider', pass: st.label === 'Stop auto-cycle' && st.mode === 'beat' && st.sliderLabel === 'Beat divider' && st.value === '8 beats', detail: JSON.stringify(st) })
+      a.push({ name: 'beat cycle: selected, beat divider slider enabled', pass: st.mode === 'beat' && st.pressedCount === 1 && st.sliderLabel === 'Beat divider' && st.sliderDisabled === false && st.sliderDimmed === false && st.value === '8 beats', detail: JSON.stringify(st) })
       const bSlider = page.locator('span[aria-label="Beat divider"] [role=slider]')
       await bSlider.focus(); await page.keyboard.press('Home'); await sleep(250)
       a.push({ name: 'beat divider floor is 2 beats', pass: (await ev(page, () => window.__autoState())).value === '2 beats', detail: (await ev(page, () => window.__autoState())).value })
       await page.keyboard.press('End'); await sleep(250)
       a.push({ name: 'beat divider ceiling is 32 beats', pass: (await ev(page, () => window.__autoState())).value === '32 beats', detail: (await ev(page, () => window.__autoState())).value })
-      await ev(page, () => window.__autoToggle()); await sleep(250)
+      await ev(page, () => window.__autoMode('off')); await sleep(250)
       st = await ev(page, () => window.__autoState())
-      a.push({ name: 'back to off: timed slider restored untouched', pass: st.label === 'Start auto-cycle' && st.mode === 'off' && st.sliderLabel === 'Auto-cycle interval' && st.value === '3s', detail: JSON.stringify(st) })
+      a.push({ name: 'back to off/manual: seconds slider greyed out, interval kept', pass: st.mode === 'off' && st.pressedCount === 1 && st.sliderLabel === 'Auto-cycle interval' && st.sliderDisabled === true && st.sliderDimmed === true && st.value === '3s', detail: JSON.stringify(st) })
       record('E30 autocycle-mode-ui', a)
     } catch (e) { record('E30 autocycle-mode-ui', a, e.message) } finally { await ctx.close() }
   }
@@ -1157,6 +1162,45 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
       a.push({ name: 'back to arch: control restored untouched', pass: s.disabled === false && !s.dimmed && s.editBtn && !s.text && s.value === '92', detail: JSON.stringify(s) })
       record('E34 fullscreen-window-size', a)
     } catch (e) { record('E34 fullscreen-window-size', a, e.message) } finally { await ctx.close() }
+  }
+
+  // E35: reaction presets — Mellow / Balanced / HYPE! load their five
+  // user-defined values into the WORKING settings only: readouts and
+  // sliders follow, Frequency mapping and the Glass section stay untouched,
+  // and nothing lands on the pad until Set (which then persists the load)
+  {
+    const a = []
+    const { ctx, page } = await newPage(browser, 'desktop')
+    try {
+      const WANT = {
+        Mellow: { Reactivity: '60%', Punch: '40%', Strobe: '20%', 'Fog / haze': '30%', 'Grid Pulse': '20%' },
+        Balanced: { Reactivity: '95%', Punch: '45%', Strobe: '45%', 'Fog / haze': '45%', 'Grid Pulse': '50%' },
+        'HYPE!': { Reactivity: '150%', Punch: '90%', Strobe: '60%', 'Fog / haze': '40%', 'Grid Pulse': '60%' },
+      }
+      const readout = (label) => ev(page, (l) => document.querySelector(`[aria-label="Edit ${l}"]`)?.textContent ?? null, label)
+      const readouts = async (labels) => Object.fromEntries(await Promise.all(labels.map(async (l) => [l, await readout(l)])))
+      const FIVE = ['Reactivity', 'Punch', 'Strobe', 'Fog / haze', 'Grid Pulse']
+      const btns = await ev(page, () => [...document.querySelectorAll('button[aria-label$=" preset"]')].map((b) => b.textContent.trim()))
+      a.push({ name: 'three preset buttons, exact labels', pass: JSON.stringify(btns) === JSON.stringify(['Mellow', 'Balanced', 'HYPE!']), detail: btns.join('|') })
+      a.push({ name: 'presets hint present', pass: await ev(page, () => !!document.querySelector('button[aria-label="Presets — what does this do?"]')), detail: '' })
+      const base = await readouts(FIVE)
+      a.push({ name: 'defaults before any preset', pass: base.Reactivity === '120%' && base['Grid Pulse'] === '70%', detail: JSON.stringify(base) })
+      for (const name of ['Mellow', 'Balanced', 'HYPE!']) {
+        await ev(page, (n) => { [...document.querySelectorAll('button[aria-label$=" preset"]')].find((b) => b.textContent.trim() === n)?.click() }, name)
+        await sleep(300)
+        const got = await readouts(FIVE)
+        const ok = FIVE.every((l) => got[l] === WANT[name][l])
+        a.push({ name: `${name} loads its five values`, pass: ok, detail: JSON.stringify(got) })
+        a.push({ name: `${name}: mapping + glass untouched`, pass: (await ev(page, () => window.__combos()))[4] === 'Radial (bass at center)' && (await ev(page, () => window.__combos()))[1] === 'Gothic arch', detail: (await ev(page, () => window.__combos())).join('|') })
+        a.push({ name: `${name}: nothing saved to the pad`, pass: (await pads(page))[0] === null, detail: JSON.stringify((await pads(page))[0]) })
+      }
+      // Set persists the last load (HYPE!) onto the targeted pad
+      await ev(page, () => window.__setPadBtn('A')); await sleep(500)
+      const saved = (await pads(page))[0]?.config
+      a.push({ name: 'Set persists the loaded preset', pass: saved?.reactivity === 1.5 && saved?.punch === 0.9 && saved?.strobe === 0.6 && saved?.fog === 0.4 && saved?.pulseStrength === 0.6, detail: JSON.stringify({ r: saved?.reactivity, p: saved?.punch, s: saved?.strobe, f: saved?.fog, ps: saved?.pulseStrength }) })
+      a.push({ name: 'Set kept mapping + shape at defaults', pass: saved?.mapping === 'radial' && saved?.windowShape === 'arch', detail: `${saved?.mapping}|${saved?.windowShape}` })
+      record('E35 reaction-presets', a)
+    } catch (e) { record('E35 reaction-presets', a, e.message) } finally { await ctx.close() }
   }
 
   await browser.close()

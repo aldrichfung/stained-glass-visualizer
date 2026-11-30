@@ -1,15 +1,15 @@
 {
   "suite": "pad-redesign-e2e-suite.cjs",
-  "startedAt": "2026-11-30T06:25:22.012Z",
-  "durationSec": 333,
+  "startedAt": "2026-11-30T11:29:34.928Z",
+  "durationSec": 337,
   "git": {
-    "commit": "a2bbf06",
+    "commit": "749f314",
     "branch": "main",
     "dirty": true
   },
   "summary": {
-    "total": 29,
-    "passed": 29,
+    "total": 30,
+    "passed": 30,
     "failed": 0,
     "skipped": 1
   },
@@ -199,12 +199,12 @@
         {
           "name": "upload to targeted pad renders red",
           "pass": true,
-          "detail": "266.3"
+          "detail": "265.1"
         },
         {
           "name": "upload to non-targeted B leaves canvas alone",
           "pass": true,
-          "detail": "69.1"
+          "detail": "68.9"
         },
         {
           "name": "B row shows its thumbnail",
@@ -214,7 +214,7 @@
         {
           "name": "load B renders green",
           "pass": true,
-          "detail": "red↔green=434"
+          "detail": "red↔green=433"
         },
         {
           "name": "A row still shows red thumbnail",
@@ -224,7 +224,7 @@
         {
           "name": "load A renders red again",
           "pass": true,
-          "detail": "red=38 green=432"
+          "detail": "red=40 green=433"
         }
       ],
       "error": null
@@ -256,7 +256,7 @@
         {
           "name": "each pad has a distinct built-in default image",
           "pass": true,
-          "detail": "212 199 98 220 229 207"
+          "detail": "216 195 100 219 232 204"
         }
       ],
       "error": null
@@ -359,7 +359,7 @@
         {
           "name": "canvas reverts to built-in default image",
           "pass": true,
-          "detail": "158.0"
+          "detail": "160.8"
         },
         {
           "name": "row X wipes the whole pad",
@@ -386,7 +386,7 @@
         {
           "name": "re-saved pad has no cycleSec",
           "pass": true,
-          "detail": "[\"pattern\",\"density\",\"leadWidth\",\"reactivity\",\"punch\",\"strobe\",\"sensitivity\",\"baseLight\",\"beatPulse\",\"pulseStrength\",\"fog\",\"colorMode\",\"mapping\",\"windowShape\",\"fitMode\",\"windowSize\",\"windowAspect\"]"
+          "detail": "[\"pattern\",\"density\",\"leadWidth\",\"reactivity\",\"punch\",\"strobe\",\"sensitivity\",\"baseLight\",\"pulseStrength\",\"fog\",\"colorMode\",\"mapping\",\"windowShape\",\"fitMode\",\"windowSize\",\"windowAspect\"]"
         }
       ],
       "error": null
@@ -435,7 +435,7 @@
         {
           "name": "canvas unchanged after re-press",
           "pass": true,
-          "detail": "41.9"
+          "detail": "43.0"
         },
         {
           "name": "edit survives keyboard re-press too",
@@ -462,7 +462,7 @@
         {
           "name": "B and A render different looks",
           "pass": true,
-          "detail": "271.6"
+          "detail": "273.9"
         },
         {
           "name": "saved image still on pad A",
@@ -486,12 +486,12 @@
         {
           "name": "upload changes what is on the canvas",
           "pass": true,
-          "detail": "241.6"
+          "detail": "241.1"
         },
         {
           "name": "uploaded look still on canvas after sheet closes",
           "pass": true,
-          "detail": "42.8"
+          "detail": "43.3"
         }
       ],
       "error": null
@@ -560,7 +560,7 @@
         {
           "name": "canvas left the demo",
           "pass": true,
-          "detail": "205.2"
+          "detail": "207.0"
         },
         {
           "name": "upload to B auto-saved",
@@ -575,7 +575,7 @@
         {
           "name": "press A — canvas matches A",
           "pass": true,
-          "detail": "demo=222 A=69 B=288"
+          "detail": "demo=223 A=67 B=290"
         },
         {
           "name": "load A — thumbnail red-dominant",
@@ -585,7 +585,7 @@
         {
           "name": "press B — canvas matches B",
           "pass": true,
-          "detail": "demo=206 A=267 B=35"
+          "detail": "demo=207 A=269 B=35"
         },
         {
           "name": "load B — thumbnail green-dominant",
@@ -595,7 +595,7 @@
         {
           "name": "canvas matches B after reload",
           "pass": true,
-          "detail": "demo=208 A=275 B=39"
+          "detail": "demo=209 A=278 B=39"
         },
         {
           "name": "B still targeted after reload",
@@ -647,7 +647,7 @@
         {
           "name": "three shapes render distinctly",
           "pass": true,
-          "detail": "tri-inv=211 tri-star=162 inv-star=203"
+          "detail": "tri-inv=211 tri-star=162 inv-star=206"
         },
         {
           "name": "star restored after reload (targeted pad)",
@@ -689,7 +689,7 @@
         {
           "name": "every pad scene prebaked image-matched (no press)",
           "pass": true,
-          "detail": "8 keys after 1.0s"
+          "detail": "8 keys after 0.5s"
         },
         {
           "name": "no wrong-image scenes in cache",
@@ -766,34 +766,29 @@
       "pass": true,
       "asserts": [
         {
-          "name": "interval set to 2s",
-          "pass": true,
-          "detail": "{\"label\":\"Start auto-cycle\",\"mode\":\"off\",\"sliderLabel\":\"Auto-cycle interval\",\"sec\":2,\"min\":1,\"max\":10,\"value\":\"2s\",\"paused\":false}"
-        },
-        {
           "name": "starts on pad A",
           "pass": true,
           "detail": ""
         },
         {
-          "name": "toggle shows timed-running state",
+          "name": "time cycle engaged, interval set to 2s",
           "pass": true,
-          "detail": "{\"label\":\"Switch auto-cycle to beat mode\",\"mode\":\"timed\",\"sliderLabel\":\"Auto-cycle interval\",\"sec\":2,\"min\":1,\"max\":10,\"value\":\"2s\",\"paused\":false}"
+          "detail": "{\"mode\":\"timed\",\"pressedCount\":1,\"sliderLabel\":\"Auto-cycle interval\",\"sliderDisabled\":false,\"sliderDimmed\":false,\"sec\":2,\"min\":1,\"max\":10,\"value\":\"2s\",\"paused\":false}"
         },
         {
           "name": "cycles A→B→C→D in order",
           "pass": true,
-          "detail": "ABCDABC"
+          "detail": "ABCDAB"
         },
         {
           "name": "wraps back to A",
           "pass": true,
-          "detail": "ABCDABC"
+          "detail": "ABCDAB"
         },
         {
           "name": "every cycle stop renders a distinct look",
           "pass": true,
-          "detail": "208 185 123 227 230 199"
+          "detail": "219 192 130 229 231 198"
         }
       ],
       "error": null
@@ -805,7 +800,7 @@
         {
           "name": "auto advanced A→B",
           "pass": true,
-          "detail": "2.1s"
+          "detail": "1.8s"
         },
         {
           "name": "manual press holds (no premature switch)",
@@ -820,7 +815,7 @@
         {
           "name": "editing pauses the cycle",
           "pass": true,
-          "detail": "{\"label\":\"Resume auto-cycle\",\"mode\":\"timed\",\"sliderLabel\":\"Auto-cycle interval\",\"sec\":2,\"min\":1,\"max\":10,\"value\":\"2s\",\"paused\":true}"
+          "detail": "{\"mode\":\"timed\",\"pressedCount\":1,\"sliderLabel\":\"Auto-cycle interval\",\"sliderDisabled\":false,\"sliderDimmed\":false,\"sec\":2,\"min\":1,\"max\":10,\"value\":\"2s\",\"paused\":true}"
         },
         {
           "name": "no switching while paused",
@@ -840,7 +835,7 @@
         {
           "name": "mode off after reload",
           "pass": true,
-          "detail": "{\"label\":\"Start auto-cycle\",\"mode\":\"off\",\"sliderLabel\":\"Auto-cycle interval\",\"sec\":2,\"min\":1,\"max\":10,\"value\":\"2s\",\"paused\":false}"
+          "detail": "{\"mode\":\"off\",\"pressedCount\":1,\"sliderLabel\":\"Auto-cycle interval\",\"sliderDisabled\":true,\"sliderDimmed\":true,\"sec\":2,\"min\":1,\"max\":10,\"value\":\"2s\",\"paused\":false}"
         },
         {
           "name": "interval persisted across reload",
@@ -865,14 +860,14 @@
           "detail": ""
         },
         {
-          "name": "beat mode engaged",
+          "name": "beat cycle engaged",
           "pass": true,
-          "detail": "{\"label\":\"Stop auto-cycle\",\"mode\":\"beat\",\"sliderLabel\":\"Beat divider\",\"sec\":null,\"min\":0,\"max\":4,\"value\":\"8 beats\",\"paused\":false}"
+          "detail": "{\"mode\":\"beat\",\"pressedCount\":1,\"sliderLabel\":\"Beat divider\",\"sliderDisabled\":false,\"sliderDimmed\":false,\"sec\":null,\"min\":0,\"max\":4,\"value\":\"8 beats\",\"paused\":false}"
         },
         {
           "name": "divider set to 4 beats",
           "pass": true,
-          "detail": "{\"label\":\"Stop auto-cycle\",\"mode\":\"beat\",\"sliderLabel\":\"Beat divider\",\"sec\":null,\"min\":0,\"max\":4,\"value\":\"4 beats\",\"paused\":false}"
+          "detail": "{\"mode\":\"beat\",\"pressedCount\":1,\"sliderLabel\":\"Beat divider\",\"sliderDisabled\":false,\"sliderDimmed\":false,\"sec\":null,\"min\":0,\"max\":4,\"value\":\"4 beats\",\"paused\":false}"
         },
         {
           "name": "demo tone playing",
@@ -882,17 +877,17 @@
         {
           "name": "beat mode cycles A→B→C→D in order",
           "pass": true,
-          "detail": "ABCDABCD (8 stops)"
+          "detail": "ABCDABC (7 stops)"
         },
         {
           "name": "switches land in beat time (~1.9s grid, not the 10s timer)",
           "pass": true,
-          "detail": "1.99 2.31 2.01 1.86 1.79 2.46"
+          "detail": "1.97 2.76 2.35 1.96 2.27"
         },
         {
           "name": "silence stops switching (no timer fallback)",
           "pass": true,
-          "detail": "held D"
+          "detail": "held C"
         }
       ],
       "error": null
@@ -904,7 +899,7 @@
         {
           "name": "beat auto advanced A→B",
           "pass": true,
-          "detail": "3.5s"
+          "detail": "4.2s"
         },
         {
           "name": "manual press holds (no premature switch)",
@@ -914,12 +909,12 @@
         {
           "name": "cycle resumes after a full beat dwell",
           "pass": true,
-          "detail": "4.2s after press"
+          "detail": "5.4s after press"
         },
         {
           "name": "editing pauses beat mode",
           "pass": true,
-          "detail": "{\"label\":\"Resume auto-cycle\",\"mode\":\"beat\",\"sliderLabel\":\"Beat divider\",\"sec\":null,\"min\":0,\"max\":4,\"value\":\"8 beats\",\"paused\":true}"
+          "detail": "{\"mode\":\"beat\",\"pressedCount\":1,\"sliderLabel\":\"Beat divider\",\"sliderDisabled\":false,\"sliderDimmed\":false,\"sec\":null,\"min\":0,\"max\":4,\"value\":\"8 beats\",\"paused\":true}"
         },
         {
           "name": "no switching while paused (music playing)",
@@ -934,12 +929,12 @@
         {
           "name": "advance after resume",
           "pass": true,
-          "detail": "3.4s"
+          "detail": "3.8s"
         },
         {
           "name": "mode off after reload",
           "pass": true,
-          "detail": "{\"label\":\"Start auto-cycle\",\"mode\":\"off\",\"sliderLabel\":\"Auto-cycle interval\",\"sec\":3,\"min\":1,\"max\":10,\"value\":\"3s\",\"paused\":false}"
+          "detail": "{\"mode\":\"off\",\"pressedCount\":1,\"sliderLabel\":\"Auto-cycle interval\",\"sliderDisabled\":true,\"sliderDimmed\":true,\"sec\":3,\"min\":1,\"max\":10,\"value\":\"3s\",\"paused\":false}"
         },
         {
           "name": "beat divider persisted across reload",
@@ -954,24 +949,24 @@
       "pass": true,
       "asserts": [
         {
-          "name": "off: start label + seconds slider",
+          "name": "off/manual selected by default, exactly one mode",
           "pass": true,
-          "detail": "{\"label\":\"Start auto-cycle\",\"mode\":\"off\",\"sliderLabel\":\"Auto-cycle interval\",\"sec\":3,\"min\":1,\"max\":10,\"value\":\"3s\",\"paused\":false}"
+          "detail": "{\"mode\":\"off\",\"pressedCount\":1,\"sliderLabel\":\"Auto-cycle interval\",\"sliderDisabled\":true,\"sliderDimmed\":true,\"sec\":3,\"min\":1,\"max\":10,\"value\":\"3s\",\"paused\":false}"
         },
         {
-          "name": "off: timed slider range 1–10",
+          "name": "off/manual: seconds slider visible but greyed out",
           "pass": true,
-          "detail": "1–10"
+          "detail": "{\"mode\":\"off\",\"pressedCount\":1,\"sliderLabel\":\"Auto-cycle interval\",\"sliderDisabled\":true,\"sliderDimmed\":true,\"sec\":3,\"min\":1,\"max\":10,\"value\":\"3s\",\"paused\":false}"
         },
         {
-          "name": "timed: switch-to-beat label, seconds kept",
+          "name": "time cycle: selected, seconds slider enabled",
           "pass": true,
-          "detail": "{\"label\":\"Switch auto-cycle to beat mode\",\"mode\":\"timed\",\"sliderLabel\":\"Auto-cycle interval\",\"sec\":3,\"min\":1,\"max\":10,\"value\":\"3s\",\"paused\":false}"
+          "detail": "{\"mode\":\"timed\",\"pressedCount\":1,\"sliderLabel\":\"Auto-cycle interval\",\"sliderDisabled\":false,\"sliderDimmed\":false,\"sec\":3,\"min\":1,\"max\":10,\"value\":\"3s\",\"paused\":false}"
         },
         {
-          "name": "beat: stop label + beat divider slider",
+          "name": "beat cycle: selected, beat divider slider enabled",
           "pass": true,
-          "detail": "{\"label\":\"Stop auto-cycle\",\"mode\":\"beat\",\"sliderLabel\":\"Beat divider\",\"sec\":null,\"min\":0,\"max\":4,\"value\":\"8 beats\",\"paused\":false}"
+          "detail": "{\"mode\":\"beat\",\"pressedCount\":1,\"sliderLabel\":\"Beat divider\",\"sliderDisabled\":false,\"sliderDimmed\":false,\"sec\":null,\"min\":0,\"max\":4,\"value\":\"8 beats\",\"paused\":false}"
         },
         {
           "name": "beat divider floor is 2 beats",
@@ -984,9 +979,9 @@
           "detail": "32 beats"
         },
         {
-          "name": "back to off: timed slider restored untouched",
+          "name": "back to off/manual: seconds slider greyed out, interval kept",
           "pass": true,
-          "detail": "{\"label\":\"Start auto-cycle\",\"mode\":\"off\",\"sliderLabel\":\"Auto-cycle interval\",\"sec\":3,\"min\":1,\"max\":10,\"value\":\"3s\",\"paused\":false}"
+          "detail": "{\"mode\":\"off\",\"pressedCount\":1,\"sliderLabel\":\"Auto-cycle interval\",\"sliderDisabled\":true,\"sliderDimmed\":true,\"sec\":3,\"min\":1,\"max\":10,\"value\":\"3s\",\"paused\":false}"
         }
       ],
       "error": null
@@ -1013,7 +1008,7 @@
         {
           "name": "panel actually scrolled",
           "pass": true,
-          "detail": "scrollTop=1124"
+          "detail": "scrollTop=1227"
         },
         {
           "name": "position unchanged after scrolling to bottom",
@@ -1130,6 +1125,83 @@
           "name": "back to arch: control restored untouched",
           "pass": true,
           "detail": "{\"disabled\":false,\"dimmed\":false,\"editBtn\":true,\"text\":false,\"value\":\"92\"}"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "E35 reaction-presets",
+      "pass": true,
+      "asserts": [
+        {
+          "name": "three preset buttons, exact labels",
+          "pass": true,
+          "detail": "Mellow|Balanced|HYPE!"
+        },
+        {
+          "name": "presets hint present",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "defaults before any preset",
+          "pass": true,
+          "detail": "{\"Reactivity\":\"120%\",\"Punch\":\"55%\",\"Strobe\":\"40%\",\"Fog / haze\":\"35%\",\"Grid Pulse\":\"70%\"}"
+        },
+        {
+          "name": "Mellow loads its five values",
+          "pass": true,
+          "detail": "{\"Reactivity\":\"60%\",\"Punch\":\"40%\",\"Strobe\":\"20%\",\"Fog / haze\":\"30%\",\"Grid Pulse\":\"20%\"}"
+        },
+        {
+          "name": "Mellow: mapping + glass untouched",
+          "pass": true,
+          "detail": "Jewel tones|Gothic arch|Contain (fit whole image)|Structure (follows image)|Radial (bass at center)"
+        },
+        {
+          "name": "Mellow: nothing saved to the pad",
+          "pass": true,
+          "detail": "null"
+        },
+        {
+          "name": "Balanced loads its five values",
+          "pass": true,
+          "detail": "{\"Reactivity\":\"95%\",\"Punch\":\"45%\",\"Strobe\":\"45%\",\"Fog / haze\":\"45%\",\"Grid Pulse\":\"50%\"}"
+        },
+        {
+          "name": "Balanced: mapping + glass untouched",
+          "pass": true,
+          "detail": "Jewel tones|Gothic arch|Contain (fit whole image)|Structure (follows image)|Radial (bass at center)"
+        },
+        {
+          "name": "Balanced: nothing saved to the pad",
+          "pass": true,
+          "detail": "null"
+        },
+        {
+          "name": "HYPE! loads its five values",
+          "pass": true,
+          "detail": "{\"Reactivity\":\"150%\",\"Punch\":\"90%\",\"Strobe\":\"60%\",\"Fog / haze\":\"40%\",\"Grid Pulse\":\"60%\"}"
+        },
+        {
+          "name": "HYPE!: mapping + glass untouched",
+          "pass": true,
+          "detail": "Jewel tones|Gothic arch|Contain (fit whole image)|Structure (follows image)|Radial (bass at center)"
+        },
+        {
+          "name": "HYPE!: nothing saved to the pad",
+          "pass": true,
+          "detail": "null"
+        },
+        {
+          "name": "Set persists the loaded preset",
+          "pass": true,
+          "detail": "{\"r\":1.5,\"p\":0.9,\"s\":0.6,\"f\":0.4,\"ps\":0.6}"
+        },
+        {
+          "name": "Set kept mapping + shape at defaults",
+          "pass": true,
+          "detail": "radial|arch"
         }
       ],
       "error": null

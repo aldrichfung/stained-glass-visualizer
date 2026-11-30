@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
-import { Switch } from '@/components/ui/switch'
 import {
   Select,
   SelectContent,
@@ -24,7 +23,6 @@ import {
   type WindowShape,
 } from '../lib/config'
 import {
-  AudioLines,
   FileMusic,
   HelpCircle,
   Mic,
@@ -73,12 +71,13 @@ interface Props {
   onRemovePadImage: (i: number) => void
   /** auto-cycle driver: off, every autoSec seconds, or every beatDiv beats */
   autoMode: 'off' | 'timed' | 'beat'
-  /** set when the user edits settings mid-cycle — resumed by Set or the toggle */
+  /** set when the user edits settings mid-cycle — resumed by Set or re-pressing the mode */
   autoPaused: boolean
   autoSec: number
   /** beat mode: advance every N detected beats (one of 2/4/8/16/32) */
   beatDiv: number
-  onAutoToggle: () => void
+  /** select a mode directly; re-pressing the active mode resumes a paused cycle */
+  onAutoMode: (mode: 'off' | 'timed' | 'beat') => void
   onAutoSec: (n: number) => void
   onBeatDiv: (n: number) => void
   /** when provided, shows a close button (desktop docked panel) */
@@ -102,6 +101,18 @@ const IS_ANDROID = typeof navigator !== 'undefined' && /android/i.test(navigator
 
 /** beat-mode divider choices — must mirror Home.tsx */
 const BEAT_DIVS = [2, 4, 8, 16, 32] as const
+
+/**
+ * Curated reaction presets (user-defined). Pressing one loads its values
+ * into the WORKING settings only — nothing is saved until the Set button,
+ * exactly like a manual slider edit. Frequency mapping and everything
+ * outside the Reaction section are deliberately untouched.
+ */
+const REACTION_PRESETS: { name: string; values: Partial<GlassConfig> }[] = [
+  { name: 'Mellow', values: { reactivity: 0.6, punch: 0.4, strobe: 0.2, fog: 0.3, pulseStrength: 0.2 } },
+  { name: 'Balanced', values: { reactivity: 0.95, punch: 0.45, strobe: 0.45, fog: 0.45, pulseStrength: 0.5 } },
+  { name: 'HYPE!', values: { reactivity: 1.5, punch: 0.9, strobe: 0.6, fog: 0.4, pulseStrength: 0.6 } },
+]
 
 /** Small circular "?" affordance; reveals its text as a small overlay on tap. */
 function Hint({ label, text }: { label: string; text: string }) {
@@ -568,77 +579,87 @@ export function ControlPanel(p: Props) {
             )
           })}
         </div>
-        {/* auto-cycle: one button walks off → timed → beat → off; the slider
-            follows the mode — seconds in timed, beats-per-switch in beat */}
-        <div className="flex items-center gap-2.5 pt-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={
-              p.autoMode === 'off'
-                ? 'Start auto-cycle'
-                : p.autoPaused
-                  ? 'Resume auto-cycle'
-                  : p.autoMode === 'timed'
-                    ? 'Switch auto-cycle to beat mode'
-                    : 'Stop auto-cycle'
-            }
-            onClick={p.onAutoToggle}
-            className={`h-8 w-8 shrink-0 ${p.autoMode !== 'off' ? 'text-accent' : 'text-dim'} hover:bg-widget/60`}
-          >
-            {p.autoMode === 'off' || p.autoPaused ? (
-              <Play className="h-4 w-4" />
-            ) : p.autoMode === 'timed' ? (
-              <AudioLines className="h-4 w-4" />
-            ) : (
-              <Square className="h-4 w-4" />
-            )}
-          </Button>
-          <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-dim">
+        {/* auto-cycle: three pad-style mode buttons — exactly one is always
+            selected (off/manual is the default). The config slider below
+            follows the mode (seconds in time cycle, beats-per-switch in beat
+            cycle) and greys out disabled on off/manual, mirroring the
+            contain-mode Window aspect treatment */}
+        <div className="space-y-1.5 pt-1">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-dim">
             auto-cycle
           </span>
-          {p.autoMode === 'beat' ? (
-            <Slider
-              aria-label="Beat divider"
-              min={0}
-              max={BEAT_DIVS.length - 1}
-              step={1}
-              value={[Math.max(0, BEAT_DIVS.indexOf(p.beatDiv as (typeof BEAT_DIVS)[number]))]}
-              onValueChange={([i]) => p.onBeatDiv(BEAT_DIVS[i])}
-              className="flex-1"
+          <div className="flex gap-2">
+            {(
+              [
+                ['off', 'off/manual'],
+                ['timed', 'time cycle'],
+                ['beat', 'beat cycle'],
+              ] as const
+            ).map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                aria-label={`Auto-cycle ${label}`}
+                aria-pressed={p.autoMode === mode}
+                onClick={() => p.onAutoMode(mode)}
+                className={`h-9 flex-1 rounded-md border font-mono text-[11px] uppercase tracking-wider transition-colors ${
+                  p.autoMode === mode
+                    ? 'border-accent/70 bg-accent/10 text-accent'
+                    : 'border-widget bg-widget/30 text-dim hover:border-dim hover:text-ink'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className={p.autoMode === 'off' ? 'pointer-events-none opacity-35' : ''}>
+          <div className="flex items-center gap-2.5">
+            {p.autoMode === 'beat' ? (
+              <Slider
+                aria-label="Beat divider"
+                min={0}
+                max={BEAT_DIVS.length - 1}
+                step={1}
+                value={[Math.max(0, BEAT_DIVS.indexOf(p.beatDiv as (typeof BEAT_DIVS)[number]))]}
+                onValueChange={([i]) => p.onBeatDiv(BEAT_DIVS[i])}
+                className="flex-1"
+              />
+            ) : (
+              <Slider
+                aria-label="Auto-cycle interval"
+                min={1}
+                max={10}
+                step={1}
+                disabled={p.autoMode === 'off'}
+                value={[p.autoSec]}
+                onValueChange={([v]) => p.onAutoSec(v)}
+                className="flex-1"
+              />
+            )}
+            <EditableValue
+              label="Auto-cycle value"
+              ariaLabel="Auto-cycle value"
+              display={p.autoMode === 'beat' ? `${p.beatDiv} beats` : `${p.autoSec}s`}
+              disabled={p.autoMode === 'off'}
+              className={`shrink-0 text-right text-ink ${p.autoMode === 'beat' ? 'w-14' : 'w-7'}`}
+              {...(p.autoMode === 'beat'
+                ? {
+                    value: p.beatDiv,
+                    min: BEAT_DIVS[0],
+                    max: BEAT_DIVS[BEAT_DIVS.length - 1],
+                    step: 1,
+                    // snap to the nearest valid division (2/4/8/16/32)
+                    onCommit: (v: number) =>
+                      p.onBeatDiv(BEAT_DIVS.reduce((best, d) => (Math.abs(d - v) < Math.abs(best - v) ? d : best), BEAT_DIVS[0])),
+                  }
+                : { value: p.autoSec, min: 1, max: 10, step: 1, onCommit: (v: number) => p.onAutoSec(v) })}
             />
-          ) : (
-            <Slider
-              aria-label="Auto-cycle interval"
-              min={1}
-              max={10}
-              step={1}
-              value={[p.autoSec]}
-              onValueChange={([v]) => p.onAutoSec(v)}
-              className="flex-1"
-            />
-          )}
-          <EditableValue
-            label="Auto-cycle value"
-            ariaLabel="Auto-cycle value"
-            display={p.autoMode === 'beat' ? `${p.beatDiv} beats` : `${p.autoSec}s`}
-            className={`shrink-0 text-right text-ink ${p.autoMode === 'beat' ? 'w-14' : 'w-7'}`}
-            {...(p.autoMode === 'beat'
-              ? {
-                  value: p.beatDiv,
-                  min: BEAT_DIVS[0],
-                  max: BEAT_DIVS[BEAT_DIVS.length - 1],
-                  step: 1,
-                  // snap to the nearest valid division (2/4/8/16/32)
-                  onCommit: (v: number) =>
-                    p.onBeatDiv(BEAT_DIVS.reduce((best, d) => (Math.abs(d - v) < Math.abs(best - v) ? d : best), BEAT_DIVS[0])),
-                }
-              : { value: p.autoSec, min: 1, max: 10, step: 1, onCommit: (v: number) => p.onAutoSec(v) })}
-          />
+          </div>
         </div>
         {p.autoMode !== 'off' && p.autoPaused && (
           <p className="font-mono text-[10px] text-amber-400/80">
-            paused while editing — Set a pad or press play to resume
+            paused while editing — Set a pad or re-press the mode to resume
           </p>
         )}
       </section>
@@ -813,6 +834,32 @@ export function ControlPanel(p: Props) {
             </SelectContent>
           </Select>
         </Row>
+        {/* energy presets: one tap loads a curated response curve into the
+            working settings — never saves; Set still owns persistence */}
+        <div className="space-y-1.5">
+          <div className="flex items-baseline justify-between">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-dim">
+              Presets
+              <Hint
+                label="Presets"
+                text="Want to jump right in? Select any of following preset options to match your vibe, then press the Set button below to save!"
+              />
+            </span>
+          </div>
+          <div className="flex gap-2">
+            {REACTION_PRESETS.map((preset) => (
+              <Button
+                key={preset.name}
+                variant="outline"
+                aria-label={`Load ${preset.name} preset`}
+                onClick={() => p.onConfig(preset.values)}
+                className="h-9 flex-1 border-widget bg-widget/40 font-mono text-[11px] uppercase tracking-wider text-ink hover:border-accent/60 hover:bg-widget hover:text-accent"
+              >
+                {preset.name}
+              </Button>
+            ))}
+          </div>
+        </div>
         <Row
           label="Reactivity"
           value={`${Math.round(c.reactivity * 100)}%`}
@@ -900,37 +947,26 @@ export function ControlPanel(p: Props) {
             aria-label="Fog level"
           />
         </Row>
-        <div className="flex items-center justify-end gap-3">
-          <Switch
-            checked={c.beatPulse}
-            onCheckedChange={(v) => p.onConfig({ beatPulse: v })}
-            aria-label="Beat pulse"
+        <Row
+          label="Grid Pulse"
+          value={`${Math.round(c.pulseStrength * 100)}%`}
+          edit={{
+            value: Math.round(c.pulseStrength * 100),
+            min: 0,
+            max: 100,
+            step: 5,
+            onCommit: (v) => p.onConfig({ pulseStrength: v / 100 }),
+          }}
+        >
+          <Slider
+            value={[c.pulseStrength * 100]}
+            min={0}
+            max={100}
+            step={5}
+            onValueChange={([v]) => p.onConfig({ pulseStrength: v / 100 })}
+            aria-label="Grid Pulse"
           />
-        </div>
-        <div className={c.beatPulse ? '' : 'opacity-40'}>
-          <Row
-            label="Grid Pulse"
-            value={`${Math.round(c.pulseStrength * 100)}%`}
-            edit={{
-              value: Math.round(c.pulseStrength * 100),
-              min: 0,
-              max: 100,
-              step: 5,
-              disabled: !c.beatPulse,
-              onCommit: (v) => p.onConfig({ pulseStrength: v / 100 }),
-            }}
-          >
-            <Slider
-              value={[c.pulseStrength * 100]}
-              min={0}
-              max={100}
-              step={5}
-              disabled={!c.beatPulse}
-              onValueChange={([v]) => p.onConfig({ pulseStrength: v / 100 })}
-              aria-label="Grid Pulse"
-            />
-          </Row>
-        </div>
+        </Row>
       </section>
 
       {/* build stamp: settle "am I on the new build?" at a glance */}

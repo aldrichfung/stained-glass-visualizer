@@ -498,7 +498,8 @@ export class GlassRenderer {
     }
 
     // ---- 5. lead flash on beats ----------------------------------------------
-    if (cfg.beatPulse && features.beat > 0.04) {
+    // Grid Pulse: 0% strength means off (there is no separate toggle)
+    if (cfg.pulseStrength > 0 && features.beat > 0.04) {
       ctx.globalCompositeOperation = 'lighter'
       const a = Math.min(0.5, features.beat * cfg.pulseStrength)
       ctx.strokeStyle = `rgba(255,216,150,${a.toFixed(3)})`
