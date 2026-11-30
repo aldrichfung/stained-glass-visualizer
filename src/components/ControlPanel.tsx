@@ -900,8 +900,7 @@ export function ControlPanel(p: Props) {
             aria-label="Fog level"
           />
         </Row>
-        <div className="flex items-center justify-between gap-3">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-dim">Beat pulse</span>
+        <div className="flex items-center justify-end gap-3">
           <Switch
             checked={c.beatPulse}
             onCheckedChange={(v) => p.onConfig({ beatPulse: v })}
