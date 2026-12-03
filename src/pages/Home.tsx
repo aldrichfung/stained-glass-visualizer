@@ -215,6 +215,28 @@ export default function Home() {
     return () => clearInterval(id)
   }, [engine])
 
+  // header fade: the title/credit overlay gets out of the way while audio is
+  // live. Mic/system capture hides it immediately and restores it the moment
+  // capture is severed; file/demo playback hides it while playing and restores
+  // it 3s after playback stops (transport state, not loudness). engine.playing
+  // is also true while listening, so the playback leg excludes listenMode.
+  const playbackLive = audio.playing && audio.listenMode === null
+  const [playbackHold, setPlaybackHold] = useState(false)
+  const holdTimer = useRef<number | undefined>(undefined)
+  const wasLive = useRef(false)
+  useEffect(() => {
+    if (playbackLive) {
+      wasLive.current = true
+      window.clearTimeout(holdTimer.current)
+      setPlaybackHold(true)
+    } else if (wasLive.current) {
+      wasLive.current = false
+      holdTimer.current = window.setTimeout(() => setPlaybackHold(false), 3000)
+    }
+  }, [playbackLive])
+  useEffect(() => () => window.clearTimeout(holdTimer.current), [])
+  const headerHidden = audio.listenMode !== null || playbackHold
+
   const patchConfig = useCallback((patch: Partial<GlassConfig>) => {
     // editing while auto-cycling pauses the cycle — otherwise the next
     // switch would silently discard the unsaved edits
@@ -589,8 +611,15 @@ export default function Home() {
         </p>
       )}
 
-      {/* header */}
-      <header className="pointer-events-none absolute left-0 right-0 top-0 z-10 flex items-start justify-between p-4">
+      {/* header — fades out over 2s while audio is live, fades back in over 1s */}
+      <header
+        aria-hidden={headerHidden}
+        className={`pointer-events-none absolute left-0 right-0 top-0 z-10 flex items-start justify-between p-4 ${
+          headerHidden
+            ? 'opacity-0 [transition:opacity_2000ms_ease-out]'
+            : 'opacity-100 [transition:opacity_1000ms_ease-out]'
+        }`}
+      >
         <div>
           <h1 className="font-mono text-sm tracking-[0.3em] text-ink">STAINED GLASS</h1>
           <p className="mt-0.5 font-mono text-[11px] text-dim">
@@ -603,7 +632,8 @@ export default function Home() {
             href="https://github.com/aldrichfung/stained-glass-visualizer"
             target="_blank"
             rel="noreferrer"
-            className="pointer-events-auto font-mono text-[11px] text-accent underline-offset-4 hover:underline"
+            tabIndex={headerHidden ? -1 : 0}
+            className={`${headerHidden ? '' : 'pointer-events-auto'} font-mono text-[11px] text-accent underline-offset-4 hover:underline`}
           >
             github
           </a>

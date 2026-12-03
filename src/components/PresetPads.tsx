@@ -8,7 +8,7 @@ interface Props {
 }
 
 /**
- * Performance pads 1–4. A press always LOADS the pad (empty pads load the
+ * Save profile pads 1–4. A press always LOADS the pad (empty pads load the
  * default look) — pads never save on press. Saving is the panel's one-click
  * Set button. Desktop keys 1–4 mirror the pads (the label IS the key hint).
  */

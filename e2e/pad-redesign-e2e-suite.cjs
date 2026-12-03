@@ -95,12 +95,12 @@ const INIT = () => {
       setTimeout(res, 700)
     }, 400))
   }
-  // single anchored Set: the button exists once and its label follows the
-  // targeted pad — a lookup miss means the test targeted the wrong pad
+  // single anchored Save: the button exists once and its label follows the
+  // targeted profile — a lookup miss means the test targeted the wrong profile
   window.__setPadBtn = (letter) => {
-    const all = [...document.querySelectorAll('button[aria-label^="Set pad "]')]
-    const b = all.find((x) => x.getAttribute('aria-label') === `Set pad ${PADNUM(letter)}`)
-    if (!b) throw new Error(`Set pad ${PADNUM(letter)} not found (targeted: ${all.map((x) => x.getAttribute('aria-label')).join(',') || 'none'})`)
+    const all = [...document.querySelectorAll('button[aria-label^="Save to profile "]')]
+    const b = all.find((x) => x.getAttribute('aria-label') === `Save to profile ${PADNUM(letter)}`)
+    if (!b) throw new Error(`Save to profile ${PADNUM(letter)} not found (targeted: ${all.map((x) => x.getAttribute('aria-label')).join(',') || 'none'})`)
     b.click(); return true
   }
   window.__padRow = (letter) => {
@@ -223,7 +223,8 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
       a.push({ name: 'punch/strobe inline tips gone', pass: !(await ev(page, () => document.body.textContent.includes('Low: smooth sustained glow') && ![...document.querySelectorAll('span.absolute')].length)), detail: '' })
       const secs = await ev(page, () => window.__sections())
       const ii = secs.findIndex((s) => s.toLowerCase() === 'audio')
-      a.push({ name: 'pads section directly after audio', pass: secs[ii + 1] === 'Performance pads', detail: secs.join(' > ') })
+      a.push({ name: 'pads section directly after audio', pass: secs[ii + 1] === 'Save Profiles', detail: secs.join(' > ') })
+      a.push({ name: 'save-profiles hint present', pass: await ev(page, () => !!document.querySelector('button[aria-label="Save Profiles — what does this do?"]')), detail: '' })
       a.push({ name: 'hint icons present', pass: await ev(page, () => !!document.querySelector('button[aria-label="Punch — what does this do?"]') && !!document.querySelector('button[aria-label="Strobe — what does this do?"]')), detail: '' })
       a.push({ name: 'build stamp present', pass: /build \w+ ·/.test(await ev(page, () => document.body.textContent)), detail: '' })
       record('E1 clean-state', a)
@@ -1019,7 +1020,7 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
     const { ctx, page } = await newPage(browser, 'desktop')
     try {
       const setInfo = () => ev(page, () => {
-        const btns = [...document.querySelectorAll('button[aria-label^="Set pad "]')]
+        const btns = [...document.querySelectorAll('button[aria-label^="Save to profile "]')]
         const b = btns[0]
         return {
           count: btns.length,
@@ -1029,8 +1030,8 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
         }
       })
       let si = await setInfo()
-      a.push({ name: 'exactly one Set button', pass: si.count === 1, detail: `count=${si.count}` })
-      a.push({ name: 'starts as Set pad 1', pass: si.label === 'Set pad 1', detail: String(si.label) })
+      a.push({ name: 'exactly one Save button', pass: si.count === 1, detail: `count=${si.count}` })
+      a.push({ name: 'starts as Save to profile 1', pass: si.label === 'Save to profile 1', detail: String(si.label) })
       a.push({ name: 'not attached to any pad row', pass: si.onRow === false, detail: '' })
       // scroll the panel to the bottom: the footer must not move
       await ev(page, () => { const s = document.querySelector('.slim-scroll'); if (s) s.scrollTop = s.scrollHeight })
@@ -1043,7 +1044,7 @@ const overlap = (a, b) => !!(a && b && a.x < b.x + b.w && b.x < a.x + a.w && a.y
       // label follows the targeted pad
       await ev(page, () => window.__touchPad('C')); await sleep(600)
       si = await setInfo()
-      a.push({ name: 'label follows target (Set pad 3)', pass: si.label === 'Set pad 3' && si.count === 1, detail: String(si.label) })
+      a.push({ name: 'label follows target (Save to profile 3)', pass: si.label === 'Save to profile 3' && si.count === 1, detail: String(si.label) })
       record('E31 anchored-set-geometry', a)
     } catch (e) { record('E31 anchored-set-geometry', a, e.message) } finally { await ctx.close() }
   }

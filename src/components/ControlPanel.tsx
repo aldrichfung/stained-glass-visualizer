@@ -146,7 +146,12 @@ function Hint({ label, text }: { label: string; text: string }) {
       </button>
       {open && (
         <span className="absolute left-0 top-5 z-30 block w-52 rounded-md border border-widget bg-void/95 p-2 font-mono text-[10px] normal-case leading-relaxed tracking-normal text-dim shadow-lg shadow-black/50">
-          {text}
+          {/* blank-line-separated paragraphs stay distinct in the popover */}
+          {text.split('\n\n').map((para, i) => (
+            <span key={i} className={i > 0 ? 'mt-1.5 block' : 'block'}>
+              {para}
+            </span>
+          ))}
         </span>
       )}
     </span>
@@ -472,11 +477,20 @@ export function ControlPanel(p: Props) {
 
       <Separator className="bg-widget" />
 
-      {/* PERFORMANCE PADS — pressing a pad loads it; Set maps the current settings onto it.
-          Each row owns its image: + uploads straight onto the pad, the corner X removes
-          just the image, the row X clears the whole pad. */}
+      {/* SAVE PROFILES — pressing a pad loads it; the Save button maps the current
+          settings onto it. Each row owns its image: + uploads straight onto the pad,
+          the corner X removes just the image, the row X clears the whole pad. */}
       <section className="space-y-3">
-        <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-ink/80">Performance pads</h2>
+        <h2 className="font-mono text-xs uppercase tracking-[0.2em] text-ink/80">
+          Save Profiles
+          <Hint
+            label="Save Profiles"
+            text={
+              'You can save your unique visualization settings to any of the 4 save profiles. To begin: select a profile, adjust your settings, and click the Save button on the bottom of the control panel.' +
+              '\n\nYour save profile corresponds to live controls (Numbers 1 to 4 on keyboard, or the touch buttons displayed). You can alternate between each settings in real-time, or configure auto-transitions based on fixed time, or to the beat of the music.'
+            }
+          />
+        </h2>
         <div className="space-y-1.5">
           {PAD_LABELS.map((label, i) => {
             const preset = p.presets[i]
@@ -842,7 +856,7 @@ export function ControlPanel(p: Props) {
               Presets
               <Hint
                 label="Presets"
-                text="Want to jump right in? Select any of following preset options to match your vibe, then press the Set button below to save!"
+                text="Want to jump right in? Select any of following preset options to match your vibe, then press the Save button below to save!"
               />
             </span>
           </div>
@@ -975,10 +989,10 @@ export function ControlPanel(p: Props) {
       </p>
       </div>
 
-      {/* anchored Set — saves current settings + image onto the targeted pad */}
+      {/* anchored Save — saves current settings + image onto the targeted profile */}
       <div className="shrink-0 border-t border-widget/60 bg-panel p-3">
         <Button
-          aria-label={`Set pad ${PAD_LABELS[p.activePad]}`}
+          aria-label={`Save to profile ${PAD_LABELS[p.activePad]}`}
           onClick={handleSet}
           className={`h-11 w-full gap-2 font-mono text-xs uppercase tracking-[0.2em] transition-all duration-300 ${
             savedPulse
@@ -986,7 +1000,7 @@ export function ControlPanel(p: Props) {
               : 'bg-accent text-void hover:bg-accent/85'
           }`}
         >
-          Set · pad {PAD_LABELS[p.activePad]}
+          Save to profile {PAD_LABELS[p.activePad]}
         </Button>
       </div>
     </div>

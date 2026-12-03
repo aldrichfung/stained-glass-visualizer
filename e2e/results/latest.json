@@ -1,9 +1,9 @@
 {
   "suite": "pad-redesign-e2e-suite.cjs",
-  "startedAt": "2026-11-30T11:29:34.928Z",
+  "startedAt": "2026-11-30T13:28:03.264Z",
   "durationSec": 337,
   "git": {
-    "commit": "749f314",
+    "commit": "822984c",
     "branch": "main",
     "dirty": true
   },
@@ -26,7 +26,7 @@
         {
           "name": "no reference image section",
           "pass": true,
-          "detail": "Audio > Performance pads > Glass > Reaction"
+          "detail": "Audio > Save Profiles > Glass > Reaction"
         },
         {
           "name": "every pad row offers upload (no thumbs yet)",
@@ -76,7 +76,12 @@
         {
           "name": "pads section directly after audio",
           "pass": true,
-          "detail": "Audio > Performance pads > Glass > Reaction"
+          "detail": "Audio > Save Profiles > Glass > Reaction"
+        },
+        {
+          "name": "save-profiles hint present",
+          "pass": true,
+          "detail": ""
         },
         {
           "name": "hint icons present",
@@ -199,12 +204,12 @@
         {
           "name": "upload to targeted pad renders red",
           "pass": true,
-          "detail": "265.1"
+          "detail": "263.6"
         },
         {
           "name": "upload to non-targeted B leaves canvas alone",
           "pass": true,
-          "detail": "68.9"
+          "detail": "67.3"
         },
         {
           "name": "B row shows its thumbnail",
@@ -214,7 +219,7 @@
         {
           "name": "load B renders green",
           "pass": true,
-          "detail": "red↔green=433"
+          "detail": "red↔green=431"
         },
         {
           "name": "A row still shows red thumbnail",
@@ -224,7 +229,7 @@
         {
           "name": "load A renders red again",
           "pass": true,
-          "detail": "red=40 green=433"
+          "detail": "red=45 green=432"
         }
       ],
       "error": null
@@ -256,7 +261,7 @@
         {
           "name": "each pad has a distinct built-in default image",
           "pass": true,
-          "detail": "216 195 100 219 232 204"
+          "detail": "214 196 99 220 231 205"
         }
       ],
       "error": null
@@ -359,7 +364,7 @@
         {
           "name": "canvas reverts to built-in default image",
           "pass": true,
-          "detail": "160.8"
+          "detail": "158.4"
         },
         {
           "name": "row X wipes the whole pad",
@@ -435,7 +440,7 @@
         {
           "name": "canvas unchanged after re-press",
           "pass": true,
-          "detail": "43.0"
+          "detail": "39.8"
         },
         {
           "name": "edit survives keyboard re-press too",
@@ -462,7 +467,7 @@
         {
           "name": "B and A render different looks",
           "pass": true,
-          "detail": "273.9"
+          "detail": "272.9"
         },
         {
           "name": "saved image still on pad A",
@@ -486,12 +491,12 @@
         {
           "name": "upload changes what is on the canvas",
           "pass": true,
-          "detail": "241.1"
+          "detail": "238.1"
         },
         {
           "name": "uploaded look still on canvas after sheet closes",
           "pass": true,
-          "detail": "43.3"
+          "detail": "42.2"
         }
       ],
       "error": null
@@ -560,7 +565,7 @@
         {
           "name": "canvas left the demo",
           "pass": true,
-          "detail": "207.0"
+          "detail": "192.2"
         },
         {
           "name": "upload to B auto-saved",
@@ -575,7 +580,7 @@
         {
           "name": "press A — canvas matches A",
           "pass": true,
-          "detail": "demo=223 A=67 B=290"
+          "detail": "demo=213 A=67 B=290"
         },
         {
           "name": "load A — thumbnail red-dominant",
@@ -585,7 +590,7 @@
         {
           "name": "press B — canvas matches B",
           "pass": true,
-          "detail": "demo=207 A=269 B=35"
+          "detail": "demo=218 A=269 B=35"
         },
         {
           "name": "load B — thumbnail green-dominant",
@@ -595,7 +600,7 @@
         {
           "name": "canvas matches B after reload",
           "pass": true,
-          "detail": "demo=209 A=278 B=39"
+          "detail": "demo=216 A=275 B=36"
         },
         {
           "name": "B still targeted after reload",
@@ -689,7 +694,7 @@
         {
           "name": "every pad scene prebaked image-matched (no press)",
           "pass": true,
-          "detail": "8 keys after 0.5s"
+          "detail": "8 keys after 1.0s"
         },
         {
           "name": "no wrong-image scenes in cache",
@@ -788,7 +793,7 @@
         {
           "name": "every cycle stop renders a distinct look",
           "pass": true,
-          "detail": "219 192 130 229 231 198"
+          "detail": "212 184 125 228 232 198"
         }
       ],
       "error": null
@@ -882,7 +887,7 @@
         {
           "name": "switches land in beat time (~1.9s grid, not the 10s timer)",
           "pass": true,
-          "detail": "1.97 2.76 2.35 1.96 2.27"
+          "detail": "1.84 2.50 1.81 2.27 2.45"
         },
         {
           "name": "silence stops switching (no timer fallback)",
@@ -899,7 +904,7 @@
         {
           "name": "beat auto advanced A→B",
           "pass": true,
-          "detail": "4.2s"
+          "detail": "3.5s"
         },
         {
           "name": "manual press holds (no premature switch)",
@@ -909,7 +914,7 @@
         {
           "name": "cycle resumes after a full beat dwell",
           "pass": true,
-          "detail": "5.4s after press"
+          "detail": "4.8s after press"
         },
         {
           "name": "editing pauses beat mode",
@@ -929,7 +934,7 @@
         {
           "name": "advance after resume",
           "pass": true,
-          "detail": "3.8s"
+          "detail": "4.2s"
         },
         {
           "name": "mode off after reload",
@@ -991,14 +996,14 @@
       "pass": true,
       "asserts": [
         {
-          "name": "exactly one Set button",
+          "name": "exactly one Save button",
           "pass": true,
           "detail": "count=1"
         },
         {
-          "name": "starts as Set pad 1",
+          "name": "starts as Save to profile 1",
           "pass": true,
-          "detail": "Set pad 1"
+          "detail": "Save to profile 1"
         },
         {
           "name": "not attached to any pad row",
@@ -1016,9 +1021,9 @@
           "detail": "{\"x\":993,\"y\":664,\"w\":275,\"h\":44} → {\"x\":993,\"y\":664,\"w\":275,\"h\":44}"
         },
         {
-          "name": "label follows target (Set pad 3)",
+          "name": "label follows target (Save to profile 3)",
           "pass": true,
-          "detail": "Set pad 3"
+          "detail": "Save to profile 3"
         }
       ],
       "error": null
